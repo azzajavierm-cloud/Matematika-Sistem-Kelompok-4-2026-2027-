@@ -1,0 +1,315 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs}
+\usepackage[margin=2.5cm]{geometry}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\title{\textbf{Analisis Kestabilan Sistem Pasar Ojek Online\\Berbasis Model \textit{State Space}}}
+\author{Kelompok 4 -- Matematika Sistem}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Konteks Sistem dan Formulasi \textit{State Space}}
+
+Pada sistem pasar ojek online (\textit{ojol}), dinamika interaksi antara tarif perjalanan, permintaan pemesan, dan pasokan \textit{driver} dimodelkan dengan tiga variabel keadaan (\textit{state}):
+\[
+x(t) =
+\begin{pmatrix}
+P(t)\\
+D(t)\\
+S(t)
+\end{pmatrix}
+=
+\begin{pmatrix}
+x_1(t)\\
+x_2(t)\\
+x_3(t)
+\end{pmatrix},
+\]
+dengan:
+\begin{itemize}
+    \item $P(t)$: tarif atau harga perjalanan (\textit{price}),
+    \item $D(t)$: tingkat permintaan atau jumlah pemesan (\textit{demand}),
+    \item $S(t)$: ketersediaan atau pasokan \textit{driver} aktif (\textit{supply}).
+\end{itemize}
+
+Permasalahan utama yang dikaji adalah kondisi ketika tarif bagi \textit{driver} terlalu rendah saat permintaan sedang ramai, sehingga minat \textit{driver} menurun dan terjadi penumpukan pemesan akibat waktu tunggu yang lama. Sesuai dengan perumusan model \textit{state space} tanpa gangguan eksternal ($I(t)$ diabaikan pada model nominal), sistem diberikan intervensi kendali berupa laju penyesuaian tarif $u(t)$ (Opsi 1) serta diamati melalui selisih permintaan dan ketersediaan \textit{driver} (Output A):
+\begin{equation}
+\begin{aligned}
+\frac{dP}{dt} &= \alpha(D - S) + b_1 u(t), \\
+\frac{dD}{dt} &= -\beta P - \delta D, \\
+\frac{dS}{dt} &= \gamma P - \mu S,
+\end{aligned}
+\qquad
+y(t) = D(t) - S(t),
+\end{equation}
+dengan seluruh parameter model bersifat positif: $\alpha, \beta, \gamma, \delta, \mu > 0$, serta konstanta sensitivitas input penyesuaian tarif $b_1 > 0$ (untuk penyederhanaan analisis dapat diambil $b_1 = 1$). Dalam konteks sistem linear ini, $P(t), D(t), S(t)$ merepresentasikan deviasi terhadap kondisi operasi acuan.
+
+Bentuk standar \textit{state space} $\dot{x}(t) = Ax(t) + Bu(t)$ dan $y(t) = Cx(t) + D_u u(t)$ adalah:
+\[
+\begin{pmatrix}
+\dot{P}(t)\\
+\dot{D}(t)\\
+\dot{S}(t)
+\end{pmatrix}
+=
+\begin{pmatrix}
+0 & \alpha & -\alpha\\
+-\beta & -\delta & 0\\
+\gamma & 0 & -\mu
+\end{pmatrix}
+\begin{pmatrix}
+P(t)\\
+D(t)\\
+S(t)
+\end{pmatrix}
++
+\begin{pmatrix}
+b_1\\
+0\\
+0
+\end{pmatrix}
+u(t),
+\qquad
+y(t) =
+\begin{pmatrix}
+0 & 1 & -1
+\end{pmatrix}
+\begin{pmatrix}
+P(t)\\
+D(t)\\
+S(t)
+\end{pmatrix},
+\]
+sehingga diperoleh matriks sistem ($n = 3$):
+\[
+A =
+\begin{pmatrix}
+0 & \alpha & -\alpha\\
+-\beta & -\delta & 0\\
+\gamma & 0 & -\mu
+\end{pmatrix}_{3\times 3},
+\qquad
+B =
+\begin{pmatrix}
+b_1\\
+0\\
+0
+\end{pmatrix}_{3\times 1},
+\qquad
+C =
+\begin{pmatrix}
+0 & 1 & -1
+\end{pmatrix}_{1\times 3},
+\qquad
+D_u = \begin{pmatrix} 0 \end{pmatrix}.
+\]
+(Matriks \textit{feedthrough} ditulis $D_u$ agar tidak tertukar dengan variabel \textit{state} $D(t)$.)
+
+\section{Analisis Kestabilan Internal (Sistem Otonom)}
+
+Kestabilan internal sistem ditentukan oleh dinamika alami (sistem otonom / tanpa input, $u(t) = 0$):
+\[
+\dot{x}(t) = Ax(t).
+\]
+
+\subsection{Titik Kesetimbangan (\textit{Equilibrium Point})}
+
+Titik kesetimbangan $x^* = (P^*, D^*, S^*)^T$ memenuhi $Ax^* = 0$:
+\[
+\begin{aligned}
+\alpha(D^* - S^*) &= 0 \implies D^* = S^*, \\
+-\beta P^* - \delta D^* &= 0 \implies D^* = -\frac{\beta}{\delta} P^*, \\
+\gamma P^* - \mu S^* &= 0 \implies S^* = \frac{\gamma}{\mu} P^*.
+\end{aligned}
+\]
+Substitusi $D^* = S^*$ menghasilkan:
+\[
+-\frac{\beta}{\delta} P^* = \frac{\gamma}{\mu} P^*
+\quad\Longrightarrow\quad
+\left(\frac{\beta}{\delta} + \frac{\gamma}{\mu}\right) P^* = 0.
+\]
+Karena $\beta, \gamma, \delta, \mu > 0$, maka $\frac{\beta}{\delta} + \frac{\gamma}{\mu} > 0$, sehingga $P^* = 0$, $D^* = 0$, dan $S^* = 0$. Hal ini konsisten dengan determinan matriks $A$:
+\[
+\det(A) = -\alpha(\beta\mu + \gamma\delta) < 0 \neq 0,
+\]
+yang menunjukkan bahwa $A$ nonsingular dan $x^* = (0, 0, 0)^T$ merupakan \textbf{titik kesetimbangan tunggal}.
+
+\subsection{Polinomial Karakteristik}
+
+Nilai eigen $\lambda$ dari matriks $A$ diperoleh dari persamaan karakteristik $\det(\lambda I - A) = 0$:
+\[
+\det(\lambda I - A)
+=
+\det
+\begin{pmatrix}
+\lambda & -\alpha & \alpha\\
+\beta & \lambda + \delta & 0\\
+-\gamma & 0 & \lambda + \mu
+\end{pmatrix}
+= 0.
+\]
+Ekspansi kofaktor sepanjang baris pertama menghasilkan:
+\begin{align*}
+p(\lambda) = \det(\lambda I - A)
+&= \lambda(\lambda + \delta)(\lambda + \mu)
+   - (-\alpha)\beta(\lambda + \mu)
+   + \alpha\gamma(\lambda + \delta) \\
+&= \lambda\big(\lambda^2 + (\delta + \mu)\lambda + \delta\mu\big)
+   + \alpha\beta(\lambda + \mu)
+   + \alpha\gamma(\lambda + \delta) \\
+&= \lambda^3 + (\delta + \mu)\lambda^2
+   + \big(\delta\mu + \alpha(\beta + \gamma)\big)\lambda
+   + \alpha(\beta\mu + \gamma\delta).
+\end{align*}
+Jadi, persamaan karakteristik sistem adalah:
+\begin{equation}
+a_3\lambda^3 + a_2\lambda^2 + a_1\lambda + a_0 = 0,
+\end{equation}
+dengan koefisien:
+\[
+a_3 = 1, \qquad
+a_2 = \delta + \mu, \qquad
+a_1 = \delta\mu + \alpha(\beta + \gamma), \qquad
+a_0 = \alpha(\beta\mu + \gamma\delta).
+\]
+
+\subsection{Uji Kestabilan dengan Kriteria Routh--Hurwitz}
+
+Karena seluruh parameter bernilai positif ($\alpha, \beta, \gamma, \delta, \mu > 0$), syarat perlu terpenuhi karena seluruh koefisien polinomial karakteristik bernilai positif ($a_3, a_2, a_1, a_0 > 0$). Selanjutnya disusun tabel Routh:
+
+\begin{center}
+\begin{tabular}{c|cc}
+$\lambda^3$ & $a_3 = 1$ & $a_1 = \delta\mu + \alpha(\beta + \gamma)$ \\[4pt]
+$\lambda^2$ & $a_2 = \delta + \mu$ & $a_0 = \alpha(\beta\mu + \gamma\delta)$ \\[4pt]
+$\lambda^1$ & $r_1$ & $0$ \\[4pt]
+$\lambda^0$ & $a_0$ & $0$
+\end{tabular}
+\end{center}
+
+Elemen $r_1$ pada baris $\lambda^1$ dihitung sebagai:
+\begin{align*}
+r_1
+&= \frac{a_2 a_1 - a_3 a_0}{a_2} \\
+&= \frac{(\delta + \mu)\big(\delta\mu + \alpha(\beta + \gamma)\big) - \alpha(\beta\mu + \gamma\delta)}{\delta + \mu} \\
+&= \frac{\delta\mu(\delta + \mu) + \alpha(\beta\delta + \beta\mu + \gamma\delta + \gamma\mu) - \alpha\beta\mu - \alpha\gamma\delta}{\delta + \mu} \\
+&= \frac{\delta\mu(\delta + \mu) + \alpha(\beta\delta + \gamma\mu)}{\delta + \mu} \\
+&= \delta\mu + \frac{\alpha(\beta\delta + \gamma\mu)}{\delta + \mu}.
+\end{align*}
+
+Dengan $\alpha, \beta, \gamma, \delta, \mu > 0$, seluruh elemen pada kolom pertama tabel Routh bernilai positif tegas:
+\[
+a_3 = 1 > 0, \qquad
+a_2 = \delta + \mu > 0, \qquad
+r_1 = \delta\mu + \frac{\alpha(\beta\delta + \gamma\mu)}{\delta + \mu} > 0, \qquad
+a_0 = \alpha(\beta\mu + \gamma\delta) > 0.
+\]
+Karena tidak terdapat perubahan tanda pada kolom pertama tabel Routh, berdasarkan \textbf{Kriteria Routh--Hurwitz} ketiga nilai eigen matriks $A$ memiliki bagian real negatif ($\operatorname{Re}(\lambda_i) < 0$ untuk $i = 1, 2, 3$).
+
+\[
+\boxed{
+\text{Untuk setiap } \alpha, \beta, \gamma, \delta, \mu > 0,\text{ sistem otonom } \dot{x} = Ax \text{ bersifat stabil asimtotik.}
+}
+\]
+
+Secara fisis pada pasar ojek online, sifat stabil asimtotik ini berarti bahwa apabila terjadi gangguan awal pada tarif, permintaan, maupun jumlah \textit{driver} (tanpa gangguan berkelanjutan), kondisi pasar akan kembali menuju titik kesetimbangannya seiring berjalannya waktu ($x(t) \to x^*$ saat $t \to \infty$).
+
+\subsection{Analisis Kasus Khusus dan Peran Redaman Alami}
+
+\begin{enumerate}
+    \item \textbf{Kasus laju redaman simetris ($\delta = \mu > 0$):}\\
+    Polinomial karakteristik dapat difaktorkan secara eksplisit:
+    \begin{align*}
+    p(\lambda)
+    &= \lambda^3 + 2\delta\lambda^2 + \big(\delta^2 + \alpha(\beta + \gamma)\big)\lambda + \alpha\delta(\beta + \gamma) \\
+    &= (\lambda + \delta)\big(\lambda^2 + \delta\lambda + \alpha(\beta + \gamma)\big) = 0.
+    \end{align*}
+    Dari pemfaktoran tersebut diperoleh nilai eigen eksplisit:
+    \[
+    \lambda_1 = -\delta < 0,
+    \qquad
+    \lambda_{2,3} = \frac{-\delta \pm \sqrt{\delta^2 - 4\alpha(\beta + \gamma)}}{2}.
+    \]
+    Terlihat bahwa:
+    \begin{itemize}
+        \item Jika $\delta^2 < 4\alpha(\beta + \gamma)$ (sensitivitas penyesuaian tarif $\alpha$ atau respons pasar $\beta+\gamma$ relatif besar dibanding redaman $\delta$), maka $\lambda_{2,3}$ berupa pasangan konjugat kompleks dengan bagian real $-\delta/2 < 0$, sehingga sistem menuju kesetimbangan secara \textbf{berosilasi teredam} (\textit{underdamped}).
+        \item Jika $\delta^2 \ge 4\alpha(\beta + \gamma)$, seluruh nilai eigen real negatif, sehingga transien menuju kesetimbangan berlangsung tanpa osilasi (\textit{critically damped}/\textit{overdamped}).
+    \end{itemize}
+
+    \item \textbf{Kasus batas tanpa redaman ($\delta = \mu = 0$):}\\
+    Jika kejenuhan alami permintaan ($\delta$) dan kejenuhan/keluarnya \textit{driver} ($\mu$) ditiadakan, polinomial karakteristik menyusut menjadi:
+    \[
+    p(\lambda) = \lambda\big(\lambda^2 + \alpha(\beta + \gamma)\big) = 0
+    \quad\Longrightarrow\quad
+    \lambda_1 = 0, \quad \lambda_{2,3} = \pm j\sqrt{\alpha(\beta + \gamma)}.
+    \]
+    Sistem hanya bersifat \textbf{stabil marjinal} dan mengalami osilasi tak teredam pada tarif, permintaan, serta jumlah \textit{driver}. Hal ini menunjukkan bahwa keberadaan parameter redaman $\delta > 0$ dan $\mu > 0$ memegang peran kunci dalam menstabilkan dinamika pasar secara asimtotik.
+\end{enumerate}
+
+\section{Kestabilan Input--Output (BIBO) dan Implikasi Kebijakan Tarif}
+
+Untuk mengevaluasi pengaruh input kendali penyesuaian tarif $u(t)$ terhadap output ketimpangan $y(t) = D(t) - S(t)$, dihitung fungsi alih sistem $G(s) = C(sI - A)^{-1}B$:
+\[
+(sI - A)^{-1} B
+= \frac{1}{p(s)}
+\begin{pmatrix}
+(s + \delta)(s + \mu)\\
+-\beta(s + \mu)\\
+\gamma(s + \delta)
+\end{pmatrix}
+b_1,
+\]
+sehingga diperoleh fungsi alih:
+\begin{equation}
+G(s) = C(sI - A)^{-1}B
+= \frac{-b_1\big((\beta + \gamma)s + (\beta\mu + \gamma\delta)\big)}{s^3 + (\delta + \mu)s^2 + \big(\delta\mu + \alpha(\beta + \gamma)\big)s + \alpha(\beta\mu + \gamma\delta)}.
+\end{equation}
+
+Dari bentuk fungsi alih $G(s)$ tersebut dapat ditarik beberapa kesimpulan penting terkait kestabilan dan tujuan optimasi tarif:
+
+\begin{enumerate}
+    \item \textbf{Kestabilan BIBO (\textit{Bounded-Input Bounded-Output}):}\\
+    Karena seluruh \textit{pole} dari $G(s)$ merupakan akar polinomial $p(s) = 0$ yang telah terbukti berada di setengah bidang kiri terbuka ($\operatorname{Re}(s_i) < 0$), maka sistem bersifat \textbf{stabil BIBO}. Artinya, setiap sinyal penyesuaian tarif $u(t)$ yang terbatas selalu menghasilkan ketimpangan antrean pemesan $y(t) = D(t) - S(t)$ yang terbatas.
+
+    \item \textbf{Penguatan Tunak (\textit{DC Gain}) dan Arah Kebijakan Tarif:}\\
+    Untuk sinyal penyesuaian tarif konstan $u(t) = u_0$, penguatan keadaan tunak sistem adalah:
+    \[
+    G(0) = \frac{-b_1(\beta\mu + \gamma\delta)}{\alpha(\beta\mu + \gamma\delta)} = -\frac{b_1}{\alpha} < 0.
+    \]
+    Tanda negatif pada $G(0)$ sesuai dengan tujuan proyek: pemberian penyesuaian tarif positif ($u(t) > 0$, dengan $b_1 > 0$) mendorong tarif $P(t)$ naik sehingga menarik lebih banyak \textit{driver} ($S$) dan meredam kelebihan permintaan ($D$), yang pada akhirnya menurunkan ketimpangan $y(t) = D(t) - S(t)$ dan mencegah penumpukan pemesan. Nilai $b_1 > 0$ mengatur seberapa besar efektivitas sinyal $u(t)$ terhadap perubahan $y(t)$ tanpa mengubah letak \textit{pole} sistem lingkar terbuka.
+
+    \item \textbf{Fenomena \textit{Pole-Zero Cancellation} pada $\delta = \mu$ dan Keterkaitannya dengan Keteramatan:}\\
+    Ketika $\delta = \mu$, pembilang dan penyebut $G(s)$ memiliki faktor persekutuan $(s + \delta)$:
+    \[
+    G(s)\Big|_{\delta = \mu}
+    = \frac{-b_1(\beta + \gamma)(s + \delta)}{(s + \delta)\big(s^2 + \delta s + \alpha(\beta + \gamma)\big)}
+    = \frac{-b_1(\beta + \gamma)}{s^2 + \delta s + \alpha(\beta + \gamma)}.
+    \]
+    Penghapusan \textit{pole-zero} pada $s = -\delta$ menjelaskan mengapa pada kondisi $\delta = \mu$ matriks keteramatan tidak berperingkat penuh ($\operatorname{rank}(M_O) = 2 < 3$, sistem tidak teramati penuh dari $y = D - S$), sedangkan untuk $\delta \neq \mu$ sistem teramati penuh ($\operatorname{rank}(M_O) = 3$). Meskipun demikian, karena \textit{pole} yang terhapus bernilai $-\delta < 0$ (stabil), mode tak teramati $e^{-\delta t}$ tetap meluruh menuju nol sehingga kestabilan internal maupun kestabilan BIBO tetap terjaga (\textit{detectable}).
+
+    \item \textbf{Umpan Balik Proporsional Penyesuaian Tarif:}\\
+    Apabila platform menerapkan kendali umpan balik proporsional berdasarkan ketimpangan pemesan dan \textit{driver}, yaitu $u(t) = k\,y(t) = k\big(D(t) - S(t)\big)$ dengan penguatan $k > 0$, maka persamaan tarif menjadi:
+    \[
+    \frac{dP}{dt} = (\alpha + b_1 k)(D - S).
+    \]
+    Struktur matriks loop tertutup $A_{\text{cl}}$ identik dengan $A$ hanya dengan mengganti $\alpha \mapsto \alpha_{\text{eff}} = \alpha + b_1 k > 0$. Berdasarkan hasil Routh--Hurwitz sebelumnya, sistem loop tertutup tetap \textbf{stabil asimtotik untuk setiap $k > 0$} (bahkan untuk seluruh $k > -\alpha/b_1$), sementara pemilihan nilai $k$ memungkinkan perancang mempercepat respons penyesuaian tarif tanpa mengorbankan kestabilan sistem (dengan tetap menjaga agar osilasi transien tidak berlebihan).
+\end{enumerate}
+
+\section{Kesimpulan}
+
+Berdasarkan model \textit{state space} sistem pasar ojek online dengan \textit{state} $x(t) = (P, D, S)^T$, input penyesuaian tarif $u(t)$, dan output ketimpangan $y(t) = D(t) - S(t)$:
+\begin{enumerate}
+    \item Sistem otonom $\dot{x} = Ax$ memiliki titik kesetimbangan tunggal $x^* = (0, 0, 0)^T$ dan bersifat \textbf{stabil asimtotik} untuk seluruh kombinasi parameter positif $\alpha, \beta, \gamma, \delta, \mu > 0$ berdasarkan kriteria Routh--Hurwitz.
+    \item Parameter redaman $\delta > 0$ dan $\mu > 0$ sangat krusial; tanpa keduanya ($\delta = \mu = 0$), sistem hanya stabil marjinal dengan osilasi berkelanjutan.
+    \item Sistem juga bersifat \textbf{stabil BIBO} terhadap input kendali penyesuaian tarif $u(t)$, dengan penguatan tunak $G(0) = -b_1/\alpha < 0$ yang menunjukkan bahwa penyesuaian tarif positif mampu menekan ketimpangan pemesan terhadap \textit{driver}, serta tetap stabil asimtotik pada skema umpan balik proporsional $u(t) = k(D - S)$ untuk setiap $k > 0$.
+\end{enumerate}
+
+\end{document}
