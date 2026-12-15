@@ -52,25 +52,7 @@ dengan $x=(P,\,D,\,S)^{T}$, $B=(1,0,0)^{T}$, $C=(0,\,1,\,-1)$, dan matriks $A$ s
 \subsection{Kode Simulasi}
 
 \begin{lstlisting}[style=pythonku, caption={Program simulasi model sistem pasar ojek online}, label={lst:simulasi}]
-"""
-\begin{figure}
-    \centering
-    \includegraphics[width=0.5\linewidth]{GrafikSimulTerbaru.png}
-    \caption{Enter Caption}
-    \label{fig:placeholder}
-\end{figure}
-Simulasi Model Sistem Pasar Ojek Online (Kelompok 4 - Matematika Sistem)
 
-    x' = A x + B u,   x = [P, D, S]^T
-    y  = C x = D - S
-
-    dP/dt = alpha (D - S) + u
-    dD/dt = -beta P - delta D
-    dS/dt =  gamma P - mu S
-
-t = lama waktu (jam) sejak lonjakan pemesan. P, D, S adalah simpangan dari
-kesetimbangan x* = 0. Semua angka adalah DATA DUMMY.
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
