@@ -1,0 +1,77 @@
+\section{Objek}
+\textbf{Sistem pasar ojek online} adalah pasar digital berbasis aplikasi seluler yang mempertemukan antara penyedia jasa transportasi (pengemudi) dan konsumen secara \textit{real time}.
+\section{Fenomena}
+\begin{itemize}
+    \item Ketika pemesan (\textit{demand}) banyak tetapi driver (\textit{supply}) sedikit, harga layanan naik (\textit{surge pricing}).
+    \item Harga yang tinggi menarik lebih banyak driver untuk aktif/bekerja (\textit{on demand}) dan menurunkan minat pemesan. 
+    \item Harga yang rendah membuat driver enggan beroperasi, namun meningkatkan minat pemesan
+\end{itemize}
+\section{Hukum/Asas}
+\subsection*{Hukum Penawaran dan Permintaan (\textit{Law of Supply and Demand})}
+\begin{itemize}
+    \item \textbf{Hukum Permintaan (\textit{Law of Demand})} yaitu jika harga suatu barang naik, maka jumlah barang yang diminta akan turun. Sebaliknya, jika harga suatu barang turun, maka jumlah barang yang diminta akan naik.
+    \item \textbf{Hukum Penawaran (\textit{Law of Supply})} yaitu jika harga suatu barang naik, maka jumlah barang yang ditawarkan akan naik. Sebaliknya, jika harga suatu barang turun, maka jumlah barang yang ditawarkan akan turun
+\end{itemize}
+\subsection*{Penyesuaian Harga Walrasian (\textit{Walrasian Price Adjustment Mechanism})}
+Mekanisme Penyesuaian Harga Walrasian merupakan proses dinamis menuju keseimbangan pasar: jika terjadi surplus (barang menumpuk), harga terdorong turun, sedangkan jika terjadi \textit{shortage }(barang langka), harga terdorong naik. Penyesuaian ini terus berlangsung hingga dicapai harga ideal saat jumlah permintaan tepat sama dengan jumlah penawaran.
+\section{Asumsi}
+\begin{itemize}
+    \item Pasar bersifat dinamis dan bereaksi secara kontinu terhadap waktu (t). 
+    \item Harga dasar minimal ditentukan oleh regulasi 
+    \item Driver dan pemesan merespons perubahan harga secara rasional tanpa delay yang besar 
+    \item Driver dan pemesan tidak melakukan pembatalan pesanan. 
+\end{itemize}
+\section{Variabel dan Parameter}
+\subsection*{Variabel}
+    \begin{itemize}
+        \item $D(t)$ : Jumlah Pemesan/Permintaan ($Demand$)
+        \item $S(t)$ : Jumlah Driver Aktif/Penawaran ($Supply$)
+        \item $P(t)$ : Harga Jasa/Tarif ($Price$) 
+    \end{itemize}
+\subsection*{Parameter}
+    \begin{itemize}
+        \item $\alpha $ : sensitivitas perubahan harga terhadap ketidakseimbangan pasar (\textit{supply-demand gap}) 
+        \item $\beta$ : sensitivitas penurunan pemesan akibat kenaikan harga
+        \item $\gamma$ :  sensitivitas penambahan driver akibat kenaikan harga
+        \item $\delta$ : laju penurunan pemesan secara alami (misal: selesai memesan)
+        \item $\mu$ :  laju driver selesai beroperasi secara alami ($Offline$)
+    \end{itemize}
+\section{Langkah Memodelkan}
+\subsection*{Perubahan Harga terhadap waktu $\frac{dP}{dt}$}
+      \begin{enumerate}
+            \item Laju perubahan harga/tarif ($\frac{dP}{dt}$) berbanding lurus dengan selisih antara pemesan ($D$) dan driver ($S$)
+            \item Jika $D > S$ (pemesan lebih banyak), nilai $(D - S) > 0$, maka $\frac{dP}{dt} > 0 \implies$ harga naik (surge pricing). 
+            \item Jika $D < S$ (driver lebih banyak), nilai $(D - S) < 0$, maka $\frac{dP}{dt} < 0 \implies$ harga turun. 
+            \item $\alpha$ adalah konstanta sensitivitas, yang menentukan seberapa cepat sistem menaikkan/menurunkan harga merespons gap tersebut
+        \end{enumerate}
+        Sehingga :
+        \begin{align*}
+        \frac{dP}{dt} &= \alpha (D-S)
+        \end{align*}
+\subsection*{Perubahan Permintaan /Pemesan terhadap waktu $\frac{dD}{dt}$}
+\begin{enumerate}
+            \item Laju perubahan jumlah pemesan ($\frac{dD}{dt}$) dipengaruhi oleh kenaikan tarif dan jumlah pemesan yang selesai.
+            \item Efek tarif yakni makin tinggi harga ($P$), makin banyak pemesan yang ragu untuk memesan (bernilai negatif). $\beta$ adalah tingkat sensitivitas pemesan terhadap harga.($-\beta P$)   
+            \item Seiring waktu, pemesan berkurang secara proporsional dari populasi pemesan yang ada ($D$), misalnya karena transaksi selesai. $\delta$ adalah laju penurunan alaminya. ($-\delta D$)
+        \end{enumerate}
+        Sehingga :
+        \begin{align*}
+        \frac{dD}{dt} &= -\beta P - \delta D 
+        \end{align*}
+\subsection*{Perubahan Driver aktif/Penawaran terhadap waktu $\frac{dS}{dt}$}
+\begin{enumerate}
+            \item Laju perubahan jumlah driver aktif ($\frac{dS}{dt}$) dipengaruhi oleh ketertarikan driver terhadap tarif serta laju driver yang berhenti bekerja (offline).
+            \item Penambahan driver baru/aktif. Makin tinggi tarif ($P$), makin banyak driver yang tertarik untuk aktif beroperasi (bernilai positif). $\gamma$ adalah tingkat sensitivitas daya tarik driver terhadap harga.  ($+\gamma P$)
+            \item Pengurangan alami driver. Driver yang sedang aktif ($S$) akan berkurang secara alami seiring waktu (misal: selesai shift, istirahat, atau pulang). $\mu$ adalah laju driver offline secara alami.  ($-\mu S$)
+        \end{enumerate}
+        Sehingga :
+        \begin{align*}
+        \frac{dS}{dt} &= \gamma P -\mu S
+        \end{align*}
+
+\subsection*{Model Matematika}
+    \begin{align*}
+        \frac{dP}{dt} &= \alpha (D-S)   \\
+        \frac{dD}{dt} &= -\beta P - \delta D    \\
+        \frac{dS}{dt} &= \gamma P -\mu S
+    \end{align*}

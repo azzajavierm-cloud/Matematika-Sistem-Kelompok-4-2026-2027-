@@ -1,0 +1,300 @@
+\documentclass{beamer}
+
+\usetheme{Madrid}
+\usepackage{xcolor}
+\definecolor{ToskaTema}{HTML}{008080}
+
+\setbeamercolor{palette primary}{bg=ToskaTema, fg=white}
+\setbeamercolor{palette secondary}{bg=ToskaTema!85!black, fg=white}
+\setbeamercolor{palette tertiary}{bg=ToskaTema!70!black, fg=white}
+\setbeamercolor{structure}{fg=ToskaTema}
+
+\title{KESTABILAN MODEL SISTEM PASAR OJEK ONLINE}
+\author{
+\textbf{Kelompok 4:}\\[0.5em]
+    \begin{tabular}{ll}
+        Benediktus Alexander Z. H. & (5002241021) \\
+        Aslam Pandu Tasminto & (5002241025) \\
+        Azza Javier Maulana & (5002241106) \\
+        Nassya Maulana Putra Perkasa & (5002241112) \\
+        Moch. Divka Rifansyah & (5002241128)
+    \end{tabular}
+}
+\institute{
+Program Studi Matematika\\ 
+Institut Teknologi Sepuluh Nopember}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+    \maketitle
+\end{frame}
+
+\begin{frame}{Daftar Isi}
+    \tableofcontents
+\end{frame}
+
+%===============================
+
+\section{Variabel}
+\begin{frame}{Variabel dan Parameter}
+
+\begin{enumerate}
+    \item \textbf{VARIABEL :}
+    \begin{itemize}
+        \item $D(t)$ : Jumlah Pemesan/Permintaan ($Demand$)
+        \item $S(t)$ : Jumlah Driver Aktif/Penawaran ($Supply$)
+        \item $P(t)$ : Harga Jasa/Tarif ($Price$)
+    \end{itemize}
+
+    \item \textbf{PARAMETER}
+    \begin{itemize}
+        \item $\alpha $ : sensitivitas perubahan harga terhadap ketidakseimbangan pasar (\textbf{supply-demand gap}) 
+        \item $\beta$ : sensitivitas penurunan pemesan akibat kenaikan harga
+        \item $\gamma$ :  sensitivitas penambahan driver akibat kenaikan harga
+        \item $\delta$ : laju penurunan pemesan secara alami (misal: selesai memesan)
+        \item $\mu$ :  laju driver selesai beroperasi secara alami ($Offline$)
+        \item $I$ : jumlah orang yang akan pesan (konstan)
+    \end{itemize}
+\end{enumerate}
+\end{frame}
+%===============================
+
+\section{Model Matematika}
+
+\begin{frame}{Model Matematika}
+     \begin{align*}
+    \frac{dP}{dt} &= \alpha (D-S)\\
+    \frac{dD}{dt} &= -\beta P - \delta D + I\\
+    \frac{dS}{dt} &= \gamma P -\mu S\\
+    \end{align*}
+\end{frame}
+
+%================================
+\section{State Space}
+\begin{frame}{State Space}
+
+\begin{equation*}
+  \begin{bmatrix}
+    \dot{P} \\
+    \dot{D} \\
+    \dot{S}
+  \end{bmatrix}
+  =
+  \begin{bmatrix}
+    0 & \alpha & -\alpha \\
+    -\beta & -\delta & 0 \\
+    \gamma & 0 & -\mu
+  \end{bmatrix}
+  \begin{bmatrix}
+    P \\
+    D \\
+    S
+  \end{bmatrix}
+  +
+  \begin{bmatrix}
+    0\\
+    1 \\
+    0
+  \end{bmatrix}
+  I
+\end{equation*}
+    Diperoleh matriks :\\
+    \begin{equation*}
+        A= \begin{bmatrix}
+    0 & \alpha & -\alpha \\
+    -\beta & -\delta & 0 \\
+    \gamma & 0 & -\mu
+  \end{bmatrix}
+    \end{equation*}
+\end{frame}
+
+
+%================================
+\section{Persamaan Karakteristik}
+\begin{frame}{Persamaan Karakteristik}
+
+\begin{equation*}
+\begin{aligned}
+  \begin{vmatrix}
+    A-\lambda I 
+  \end{vmatrix} &= 0 \\
+  \begin{vmatrix}
+    0-\lambda & \alpha & -\alpha \\
+    -\beta & -\delta - \lambda & 0 \\
+    \gamma & 0 & -\mu -\lambda
+  \end{vmatrix} &= 0 \\
+  -\lambda^3 - (\delta+ \mu) \lambda^2 - (\delta \mu + \alpha \gamma + \alpha \beta) \lambda - (\alpha \gamma \delta + \alpha \beta \mu) &= 0
+\end{aligned}
+\end{equation*}
+
+  \begin{block}{Sehingga didapatkan :}
+        \begin{align*}
+        \lambda^3 + (\delta+ \mu) \lambda^2 + (\delta \mu + \alpha \gamma + \alpha \beta) \lambda + (\alpha \gamma \delta + \alpha \beta \mu) &= 0
+    \end{align*}
+    \end{block}
+   
+\end{frame}
+
+
+%================================
+\section{Teorema Routh Hurwitz}
+\begin{frame}{Polinomal Routh Hurwitz}
+
+    Bentuk umum persamaan karakteristik derajat tiga:
+    \begin{equation*}
+        a_0\lambda^3 + a_1\lambda^2 + a_2\lambda + a_3 = 0 \quad (\text{dengan } a_0 = 1)
+    \end{equation*}
+    Persamaan yang diperoleh sebelumnya :
+    \begin{equation*}
+        \lambda^3 + (\delta+ \mu) \lambda^2 + (\delta \mu + \alpha \gamma + \alpha \beta) \lambda + (\alpha \gamma \delta + \alpha \beta \mu) = 0
+    \end{equation*}
+    sehingga di peroleh koefisien polinomial:
+    \begin{itemize}
+        \item $a_0 = 1$
+        \item $a_1 = \delta + \mu$
+        \item $a_2 = \delta \mu + \alpha \gamma + \alpha \beta$
+        \item $a_3 = \alpha \gamma \delta + \alpha \beta \mu$
+    \end{itemize}
+    
+\end{frame}
+
+%--------------------------------
+\begin{frame}{Tabel Routh Hurwitz}
+
+Susunan Tabel Routh untuk orde 3:
+\begin{center}
+\begin{tabular}{c|cc}
+    $\lambda^3$ & $a_0 = 1$                 & $a_2 = \delta\mu + \alpha\gamma + \alpha\beta$ \\
+    $\lambda^2$ & $a_1 = \delta + \mu$      & $a_3 = \alpha\gamma\delta + \alpha\beta\mu$ \\
+    $\lambda^1$ & $b_1$                     & $0$ \\
+    $\lambda^0$ & $c_1$                     & $0$
+\end{tabular}
+\end{center}
+
+Di mana nilai $b_1$ dan $c_1$ dihitung sebagai berikut:
+\begin{equation*}
+\begin{aligned}
+    b_1 &= \frac{(\delta + \mu)(\delta\mu + \alpha\gamma + \alpha\beta) - (\alpha\gamma\delta + \alpha\beta\mu)}{\delta + \mu} \\
+    c_1 &= \frac{b_1 a_3 - 0}{b_1}
+\end{aligned}
+\end{equation*}
+\end{frame}
+%---------------------------------
+
+
+%================================
+\section{Analisa Kestabilan}
+\begin{frame}{Analisa Kestabilan}
+    Berdasarkan Kriteria Routh-Hurwitz, sistem bersifat \textbf{stabil} jika seluruh elemen pada kolom pertama Tabel Routh bernilai positif ($>0$):
+    
+    \begin{enumerate}
+        \item $a_0 = 1 > 0$
+        \item $a_1 = \delta + \mu > 0$ \quad (\textit{karena $\delta, \mu > 0$})
+        \item $b_1 = \frac{(\delta + \mu)(\delta \mu + \alpha \gamma + \alpha \beta) - (\alpha \gamma \delta + \alpha \beta \mu)}{\delta + \mu} > 0$
+        \item $c_1 = \alpha \gamma \delta + \alpha \beta \mu > 0$ \quad (\textit{karena seluruh parameter $>0$})
+    \end{enumerate}
+
+    \begin{block}{Penjabaran $b_1$}
+        Jika pembilang $b_1$ dijabarkan, diperoleh bentuk sederhana:
+        \begin{equation*}
+            b_1 = \delta \mu + \frac{\alpha (\beta \delta + \gamma \mu)}{\delta + \mu} > 0
+        \end{equation*}
+        Karena semua parameter ($\alpha, \beta, \gamma, \delta, \mu$) bernilai positif, maka $b_1 > 0$ \textbf{selalu terpenuhi}.
+    \end{block}
+\end{frame}
+%--------------------------------
+
+\begin{frame}{Kesimpulan}
+    \begin{block}{Kesimpulan Utama}
+        Seluruh elemen pada kolom pertama Tabel Routh-Hurwitz bernilai positif ($> 0$). Hal ini menunjukkan bahwa sistem pasar ojek online bersifat \textbf{STABIL}.
+    \end{block}
+    
+   
+\end{frame}
+%================================
+% \section{Analisa Keterkendalian}
+% \begin{frame}{State Space}
+%     \begin{equation*}
+%   \begin{bmatrix}
+%     \dot{P} \\
+%     \dot{D} \\
+%     \dot{S}
+%   \end{bmatrix}
+%   =
+%   \begin{bmatrix}
+%     0 & \alpha & -\alpha \\
+%     -\beta & -\delta & 0 \\
+%     \gamma & 0 & -\mu
+%   \end{bmatrix}
+%   \begin{bmatrix}
+%     P \\
+%     D \\
+%     S
+%   \end{bmatrix}
+%   +
+%   \begin{bmatrix}
+%     0\\
+%     1 \\
+%     0
+%   \end{bmatrix}
+%   I
+% \end{equation*}
+%     Diperoleh matriks :\\
+%     \begin{equation*}
+%         A= \begin{bmatrix}
+%     0 & \alpha & -\alpha \\
+%     -\beta & -\delta & 0 \\
+%     \gamma & 0 & -\mu
+%   \end{bmatrix} ,
+%   B = \begin{bmatrix}
+%       0\\
+%       1\\
+%       0
+%   \end{bmatrix}
+%     \end{equation*}
+% \end{frame}
+
+% %------------------------------
+% \begin{frame}{Matriks Keterkendalian ($M_c$)}
+%     Uji keterkendalian sistem dilakukan dengan membentuk matriks keterkendalian $M_c$ berukuran $n \times n$:
+%     \begin{equation*}
+%         M_c = \begin{bmatrix} B & AB & A^2B \end{bmatrix}
+%     \end{equation*}
+    
+%     Dari perhitungan perkalian matriks, diperoleh:
+%     \begin{itemize}
+%         \item $AB = \begin{bmatrix} \alpha \\ -\delta \\ 0 \end{bmatrix}$
+%         \item $A^2B = \begin{bmatrix} -\alpha\delta \\ \delta^2 - \alpha\beta \\ \alpha\gamma \end{bmatrix}$
+%     \end{itemize}
+    
+%     Sehingga matriks keterkendalian $M_c$ adalah:
+%     \begin{equation*}
+%         M_c = \begin{bmatrix}
+%             0 & \alpha & -\alpha\delta \\
+%             1 & -\delta & \delta^2 - \alpha\beta \\
+%             0 & 0 & \alpha\gamma
+%         \end{bmatrix}
+%     \end{equation*}
+% \end{frame}
+%  %--------------------------------
+
+% %------------------------------
+% \begin{frame}{Analisis Rank dan Kesimpulan Keterkendalian}
+%     \begin{block}{Pemeriksaan Rank Matriks $M_c$}
+%         Dari matriks $M_c$, dengan asumsi $\alpha \neq 0$ dan $\gamma \neq 0$, didapatkan:
+%         \begin{equation*}
+%             \text{rank}(M_c) = 3 = \text{rank } (A)
+%         \end{equation*}
+%         Karena Rank matriks sama dengan ukuran sistem ($n = 3$), maka matriks $M_c$ memiliki rank penuh.
+%     \end{block}
+
+%     \begin{alertblock}{Kesimpulan}
+%         Sistem pasar ojek online ini terkendali.
+        
+%         Artinya, inputan (seperti laju pemesan $I$) bisa dipakai untuk mengarahkan harga, jumlah pemesan, dan jumlah driver ke kondisi yang diinginkan.
+%     \end{alertblock}
+% \end{frame}
+
+\end{document}

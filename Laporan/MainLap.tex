@@ -1,0 +1,67 @@
+\documentclass[11pt, a4paper]{article}
+% --- Paket Dasar & Geometri Halaman ---
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm]{geometry}
+\usepackage[indonesian]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{chngcntr}
+\usepackage{listings}
+\counterwithin{figure}{section}
+
+% --- Pengaturan Font ---
+\renewcommand{\familydefault}{\sfdefault} 
+% Menggunakan font Sans-Serif standar
+
+% --- Set Warna ---
+\definecolor{ITSBlue}{HTML}{001178}
+\definecolor{DarkSlate}{HTML}{465352}
+
+% --- Pengaturan Judul Bab dan Seksi ---
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{ITSBlue}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{DarkSlate}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\bfseries\color{DarkSlate}}{\thesubsubsection}{1em}{}
+
+% --- Pengaturan Line Spacing ---
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Pengaturan Hyperlink ---
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=ITSBlue,
+    citecolor=ITSBlue,
+    urlcolor=ITSBlue
+}
+
+\newcommand{\obe}[1]{\xrightarrow{#1}}
+
+% ==============================================================================
+% DOKUMEN UTAMA
+% ==============================================================================
+\begin{document}
+
+% 1. Halaman Cover / Judul
+\input{Laporan/cover}
+
+\newpage
+\pagenumbering{arabic}
+
+% 2. Pemanggilan File Bab
+\input{Laporan/LatarBelakang}
+\input{Laporan/ModelMatematika}
+\input{Laporan/Kestabilan}
+\input{Laporan/Keterkontrolan}
+\input{Laporan/Keteramatan}
+\input{Laporan/SimulasiModel}
+
+\end{document}

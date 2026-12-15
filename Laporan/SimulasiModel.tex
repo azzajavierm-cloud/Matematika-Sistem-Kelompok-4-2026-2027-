@@ -1,0 +1,226 @@
+% BAGIAN 11 - SIMULASI MODEL (revisi, tanpa observer)
+% Preamble: \usepackage{graphicx,float,amsmath,amssymb,booktabs,xcolor,listings}
+% Pakai gambar hasil_simulasi_ojol.png yang BARU (tiga panel).
+
+\definecolor{kodekomentar}{RGB}{0,128,0}
+\definecolor{kodekata}{RGB}{0,0,190}
+\definecolor{kodestring}{RGB}{170,40,40}
+\definecolor{kodelatar}{RGB}{248,248,248}
+
+\lstdefinestyle{pythonku}{
+  language=Python,
+  backgroundcolor=\color{kodelatar},
+  basicstyle=\ttfamily\footnotesize,
+  commentstyle=\color{kodekomentar}\itshape,
+  keywordstyle=\color{kodekata}\bfseries,
+  stringstyle=\color{kodestring},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=6pt,
+  frame=single,
+  rulecolor=\color{gray!60},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=12pt
+}
+
+\section{Simulasi Model}
+
+Pada bagian ini, hasil analisis kestabilan, keterkontrolan, dan keteramatan diperiksa secara numerik dengan Python (pustaka \texttt{NumPy}, \texttt{SciPy}, dan \texttt{Matplotlib}). Seluruh parameter, kondisi awal, dan sinyal masukan merupakan \textbf{data dummy} untuk keperluan ilustrasi. Variabel $P$, $D$, dan $S$ dibaca sebagai \textit{simpangan} terhadap kesetimbangan ($x^{*}=0$), sehingga nilainya boleh negatif. Waktu $t$ menyatakan lama waktu (dalam jam) sejak terjadinya lonjakan pemesan.
+
+\subsection{Penjelasan Alur Simulasi}
+
+Model yang disimulasikan adalah
+\begin{equation*}
+\dot{x}(t) = Ax(t) + Bu(t), \qquad y(t) = Cx(t),
+\end{equation*}
+dengan $x=(P,\,D,\,S)^{T}$, $B=(1,0,0)^{T}$, $C=(0,\,1,\,-1)$, dan matriks $A$ seperti pada Bagian 8. Alur simulasi adalah sebagai berikut.
+
+\begin{enumerate}
+  \item \textbf{Parameter dummy.} $\alpha=0{,}05$, $\beta=0{,}30$, $\gamma=0{,}20$, $\delta=0{,}40$, dan $\mu=0{,}60$, dengan $\delta\neq\mu$ agar sistem teramati.
+  \item \textbf{Matriks state space.} Matriks $A$, $B$, dan $C$ disusun sesuai Bagian 8--10.
+  \item \textbf{Verifikasi analisis.} Program menghitung nilai eigen $A$, koefisien polinomial karakteristik, kolom pertama tabel Routh--Hurwitz, serta rank $M_C$ dan $M_O$.
+  \item \textbf{Masukan.} Operator memberikan dorongan tarif $u(t)=1$ pada $5\le t<15$, dan $u(t)=0$ di luar selang tersebut.
+  \item \textbf{Kondisi awal.} $x(0)=(0,\,40,\,-10)^{T}$, yaitu pemesan $40$ di atas dan driver $10$ di bawah kondisi seimbang.
+  \item \textbf{Integrasi numerik.} Sistem diintegrasikan pada $t\in[0,120]$ dengan \texttt{solve\_ivp} (toleransi relatif $10^{-8}$, toleransi absolut $10^{-10}$, langkah maksimum $0{,}05$).
+  \item \textbf{Visualisasi.} Program menggambar tiga panel, yaitu masukan $u(t)$, keadaan $P,D,S$, dan keluaran $y=D-S$.
+\end{enumerate}
+
+\subsection{Kode Simulasi}
+
+\begin{lstlisting}[style=pythonku, caption={Program simulasi model sistem pasar ojek online}, label={lst:simulasi}]
+"""
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{GrafikSimulTerbaru.png}
+    \caption{Enter Caption}
+    \label{fig:placeholder}
+\end{figure}
+Simulasi Model Sistem Pasar Ojek Online (Kelompok 4 - Matematika Sistem)
+
+    x' = A x + B u,   x = [P, D, S]^T
+    y  = C x = D - S
+
+    dP/dt = alpha (D - S) + u
+    dD/dt = -beta P - delta D
+    dS/dt =  gamma P - mu S
+
+t = lama waktu (jam) sejak lonjakan pemesan. P, D, S adalah simpangan dari
+kesetimbangan x* = 0. Semua angka adalah DATA DUMMY.
+"""
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+
+# 1. Parameter
+alpha, beta, gamma, delta, mu = 0.05, 0.30, 0.20, 0.40, 0.60
+
+# 2. Matriks state space (Bab 8-10)
+A = np.array([[0.0,   alpha,  -alpha],
+              [-beta, -delta,  0.0],
+              [gamma,  0.0,   -mu]])
+B = np.array([[1.0], [0.0], [0.0]])      # b1 = 1
+C = np.array([[0.0, 1.0, -1.0]])         # y = D - S
+
+# 3. Kestabilan (Bab 8)
+a2 = delta + mu
+a1 = delta * mu + alpha * (beta + gamma)
+a0 = alpha * (beta * mu + gamma * delta)
+b1_routh = (a2 * a1 - a0) / a2           # elemen tabel Routh, BUKAN b1 pada B
+eig = np.linalg.eigvals(A)
+
+print("Nilai eigen      :", np.round(eig, 4))
+print(f"a3, a2, a1, a0   : 1, {a2:.4f}, {a1:.4f}, {a0:.4f}")
+print(f"Kolom 1 Routh    : 1, {a2:.4f}, {b1_routh:.4f}, {a0:.4f}")
+print("Stabil asimtotik :", bool(np.all(eig.real < 0)))
+
+# 4. Keterkontrolan (Bab 9) dan keteramatan (Bab 10)
+Mc = np.hstack([B, A @ B, A @ A @ B])
+Mo = np.vstack([C, C @ A, C @ A @ A])
+print("\nMc =\n", np.round(Mc, 4))
+print("rank(Mc) =", np.linalg.matrix_rank(Mc))
+print("Mo =\n", np.round(Mo, 4))
+print("rank(Mo) =", np.linalg.matrix_rank(Mo))
+
+# 5. Input (skenario dummy): u = 1 pada 5 <= t < 15, selain itu 0
+def u(t):
+    return 1.0 if 5 <= t < 15 else 0.0
+
+# 6. Simulasi
+x0 = [0.0, 40.0, -10.0]                  # kondisi awal [P, D, S]
+
+def model(t, x):
+    return A @ x + B[:, 0] * u(t)
+
+t = np.linspace(0, 120, 2401)
+sol = solve_ivp(model, (0, 120), x0, t_eval=t,
+                max_step=0.05, rtol=1e-8, atol=1e-10)
+P, D, S = sol.y
+y = (C @ sol.y).ravel()
+
+print("\n   t        P        D        S        y")
+for tk in [0, 2, 5, 10, 15, 30, 60, 100, 120]:
+    i = np.argmin(np.abs(t - tk))
+    print(f"{tk:4d} {P[i]:8.2f} {D[i]:8.2f} {S[i]:8.2f} {y[i]:8.2f}")
+print(f"\nTarif puncak P = {P.max():.2f} pada t = {t[P.argmax()]:.2f}")
+print(f"max |y| = {np.abs(y).max():.2f}, min y = {y.min():.2f}")
+
+# 7. Grafik: input, state, output
+fig, ax = plt.subplots(3, 1, figsize=(10, 9), sharex=True)
+ax[0].plot(t, [u(tk) for tk in t], color="tab:red")
+ax[0].set(title="Input u(t)", ylabel="u")
+ax[1].plot(t, P, label="P (tarif)")
+ax[1].plot(t, D, label="D (pemesan)")
+ax[1].plot(t, S, label="S (driver aktif)")
+ax[1].set(title="State x = [P, D, S]", ylabel="simpangan")
+ax[1].legend()
+ax[2].plot(t, y, color="tab:purple")
+ax[2].set(title="Output y = D - S", ylabel="y", xlabel="Waktu t (jam)")
+for a in ax:
+    a.axhline(0, color="gray", lw=0.6)
+    a.grid(alpha=0.3)
+plt.tight_layout()
+plt.savefig("hasil_simulasi_ojol.png", dpi=150)
+plt.show()
+\end{lstlisting}
+
+\subsection{Hasil Simulasi}
+
+\subsubsection*{a. Hasil analisis sistem}
+
+\begin{table}[H]
+\centering
+\caption{Hasil verifikasi numerik analisis sistem}
+\label{tab:analisis}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Besaran} & \textbf{Hasil} \\
+\midrule
+Nilai eigen $A$ & $\lambda_1\approx-0{,}0632$; $\lambda_2\approx-0{,}3519$; $\lambda_3\approx-0{,}5850$ \\
+Koefisien karakteristik & $a_2=1{,}0000$; $a_1=0{,}2650$; $a_0=0{,}0130$ \\
+Kolom pertama Routh & $1;\ 1{,}0000;\ 0{,}2520;\ 0{,}0130$ (semua $>0$) \\
+$\operatorname{rank}(M_C)$ & $3$ dari $3$ (terkontrol penuh) \\
+$\operatorname{rank}(M_O)$ & $3$ dari $3$ (teramati penuh) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{b. Hasil simulasi dinamik}
+
+Grafik hasil simulasi ditampilkan pada Gambar~\ref{fig:simulasi}, sedangkan nilai pada beberapa waktu terpilih diberikan pada Tabel~\ref{tab:nilai}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{Laporan/GrafikSimulTerbaru.png}
+\caption{Hasil simulasi (atas ke bawah): masukan $u(t)$, keadaan $P,D,S$, dan keluaran $y=D-S$}
+\label{fig:simulasi}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Nilai keadaan dan keluaran pada waktu terpilih}
+\label{tab:nilai}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$t$ (jam) & $P(t)$ & $D(t)$ & $S(t)$ & $y(t)=D-S$ \\
+\midrule
+0   & $0{,}00$  & $40{,}00$ & $-10{,}00$ & $50{,}00$ \\
+2   & $3{,}28$  & $17{,}10$ & $-2{,}50$  & $19{,}60$ \\
+5   & $4{,}65$  & $2{,}90$  & $0{,}80$   & $2{,}10$ \\
+10  & $8{,}85$  & $-4{,}52$ & $2{,}52$   & $-7{,}04$ \\
+15  & $11{,}53$ & $-7{,}54$ & $3{,}56$   & $-11{,}10$ \\
+30  & $4{,}69$  & $-4{,}16$ & $1{,}75$   & $-5{,}91$ \\
+60  & $0{,}71$  & $-0{,}63$ & $0{,}26$   & $-0{,}89$ \\
+100 & $0{,}06$  & $-0{,}05$ & $0{,}02$   & $-0{,}07$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{c. Ringkasan numerik}
+
+\begin{itemize}
+  \item Gap awal $y(0)=50{,}00$ sekaligus merupakan $\max|y|$.
+  \item Tarif puncak $\max P\approx11{,}53$ pada $t=15$, yaitu saat intervensi dilepas.
+  \item Gap terendah $y\approx-11{,}51$ pada $t\approx16{,}5$.
+  \item Keadaan akhir $x(120)\approx(0{,}016;\,-0{,}014;\,0{,}006)^{T}$, mendekati $x^{*}=0$.
+\end{itemize}
+
+\subsection{Pembahasan}
+
+\paragraph{Kestabilan.}
+Ketiga nilai eigen bernilai real negatif sehingga sistem stabil asimtotik, sesuai dengan Kriteria Routh--Hurwitz. Karena semua nilai eigen real, sistem tidak memiliki mode osilasi. Nilai eigen dominan $\lambda_1\approx-0{,}0632$ (konstanta waktu sekitar $15{,}8$ jam) menyebabkan pemulihan berlangsung lambat: $|y|$ masih $0{,}89$ pada $t=60$ dan turun menjadi $0{,}07$ pada $t=100$.
+
+\paragraph{Respons terhadap lonjakan pemesan dan intervensi tarif.}
+Pada $t=0$ gap bernilai $50$, sehingga $\dot{P}=\alpha(D-S)>0$ dan tarif naik. Kenaikan tarif menekan jumlah pemesan (suku $-\beta P$) dan menambah driver (suku $\gamma P$), sehingga gap menyempit menjadi $2{,}10$ pada $t=5$. Intervensi $u=1$ kemudian menaikkan tarif lebih lanjut, dan gap menjadi negatif (driver relatif berlebih), yaitu $-11{,}10$ pada $t=15$. Tanpa intervensi ($u=0$), gap juga sempat negatif hingga sekitar $-4{,}08$. Dengan demikian, intervensi bukan satu-satunya penyebab \textit{overshoot}, tetapi memperbesarnya. Pada skenario ini, dorongan tarif pada $t=5$ diberikan ketika gap sudah hampir tertutup, sehingga waktu dan besar intervensi perlu disesuaikan. Setelah $t=15$, tarif turun dan seluruh keadaan kembali menuju nol.
+
+\paragraph{Keterkontrolan.}
+Hasil $\operatorname{rank}(M_C)=3=n$ menunjukkan sistem terkontrol penuh. Masukan $u$ yang hanya bekerja pada persamaan tarif turut memengaruhi $D$ dan $S$ melalui $\beta$ dan $\gamma$. Syarat $\beta\neq0$, $\gamma\neq0$, dan $\mu\neq\delta$ terpenuhi.
+
+\paragraph{Keteramatan.}
+Hasil $\operatorname{rank}(M_O)=3=n$ menunjukkan sistem teramati penuh karena $\delta=0{,}40\neq\mu=0{,}60$. Artinya, keadaan $P$, $D$, dan $S$ secara teoretis dapat ditentukan dari data $y$ dan $u$ pada selang waktu berhingga.
+
+\paragraph{Catatan dan keterbatasan.}
+Seluruh nilai merupakan data dummy dan model bersifat linear di sekitar kesetimbangan, sehingga hasil numerik bersifat ilustratif dan bukan prediksi pasar sebenarnya. Untuk penerapan nyata, parameter $\alpha,\beta,\gamma,\delta,\mu$ perlu diestimasi dari data operasional.

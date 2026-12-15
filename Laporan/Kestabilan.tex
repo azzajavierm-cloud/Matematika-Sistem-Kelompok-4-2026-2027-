@@ -1,0 +1,133 @@
+\section{Kestabilan}
+
+\subsection{\textit{State Space}}
+
+Pada sistem pasar ojek online (\textit{ojol}), dinamika interaksi antara tarif perjalanan, permintaan pemesan, dan pasokan \textit{driver} dimodelkan dengan tiga variabel keadaan (\textit{state}):
+\[
+x(t) =
+\begin{pmatrix}
+P(t)\\
+D(t)\\
+S(t)
+\end{pmatrix}
+\]
+
+ dengan seluruh parameter model bersifat positif: $\alpha, \beta, \gamma, \delta, \mu > 0$.
+
+Bentuk standar \textit{state space} yaitu $\dot{x}(t) = Ax(t) + Bu(t)$ dan $y(t) = Cx(t) + D_u u(t)$, namun karena pada bagian ini model masih belum meiliki input dan output maka dapat ditulis \textit{state space} sementara untuk analsis kestabilan pada sistem ini yaitu
+\[
+\begin{pmatrix}
+\dot{P}(t)\\
+\dot{D}(t)\\
+\dot{S}(t)
+\end{pmatrix}
+=
+\begin{pmatrix}
+0 & \alpha & -\alpha\\
+-\beta & -\delta & 0\\
+\gamma & 0 & -\mu
+\end{pmatrix}
+\begin{pmatrix}
+P(t)\\
+D(t)\\
+S(t)
+\end{pmatrix}
+\]
+
+sehingga diperoleh matriks sistem ($n = 3$):
+\[
+A =
+\begin{pmatrix}
+0 & \alpha & -\alpha\\
+-\beta & -\delta & 0\\
+\gamma & 0 & -\mu
+\end{pmatrix}_{3\times 3},
+\qquad
+\]
+
+\subsection{Persamaan Karakteristik}
+Untuk menganalisis kestabilan dari sistem kita perlu mencari nilai eigen ($\lambda$) dari persamaan karakteristik $\det(\lambda I - A) = 0$ sebagai berikut.
+\[
+\det(\lambda I - A)
+=
+\det
+\begin{pmatrix}
+\lambda & -\alpha & \alpha\\
+\beta & \lambda + \delta & 0\\
+-\gamma & 0 & \lambda + \mu
+\end{pmatrix}
+= 0.
+\]
+
+Dengan menggunakan ekspansi kofaktor sepanjang baris pertama, diperoleh persamaan karakteristik sebagai berikut.
+\begin{align*}
+p(\lambda) = \det(\lambda I - A)
+&= \lambda(\lambda + \delta)(\lambda + \mu)
+   - (-\alpha)\beta(\lambda + \mu)
+   + \alpha\gamma(\lambda + \delta) \\
+&= \lambda\big(\lambda^2 + (\delta + \mu)\lambda + \delta\mu\big)
+   + \alpha\beta(\lambda + \mu)
+   + \alpha\gamma(\lambda + \delta) \\
+&= \lambda^3 + (\delta + \mu)\lambda^2
+   + \big(\delta\mu + \alpha(\beta + \gamma)\big)\lambda
+   + \alpha(\beta\mu + \gamma\delta).
+\end{align*}
+
+Sehingga diperoleh sistem persamaan karakteristik sistem sebagai berikut.
+\begin{align*}
+a_3\lambda^3 + a_2\lambda^2 + a_1\lambda + a_0 = 0,
+\end{align*}
+
+dengan koefisien:
+\[
+a_3 = 1, \qquad
+a_2 = \delta + \mu, \qquad
+a_1 = \delta\mu + \alpha(\beta + \gamma), \qquad
+a_0 = \alpha(\beta\mu + \gamma\delta).
+\]
+
+\subsection{Uji Kestabilan dengan Kriteria Routh-Hurwitz}
+Karena seluruh parameter bernilai positif ($\alpha, \beta, \gamma, \delta, \mu > 0$), maka seluruh koefisien polinomial karakteristik ($a_3, a_2, a_1, a_0 > 0$) bernilai positif. Selanjutnya disusun tabel Routh-Hurwitz:
+
+\begin{center}
+\begin{tabular}{c|cc}
+$\lambda^3$ & $a_3 = 1$ & $a_1 = \delta\mu + \alpha(\beta + \gamma)$ \\[4pt]
+$\lambda^2$ & $a_2 = \delta + \mu$ & $a_0 = \alpha(\beta\mu + \gamma\delta)$ \\[4pt]
+$\lambda^1$ & $b_1$ & $0$ \\[4pt]
+$\lambda^0$ & $c_1$ & $0$
+\end{tabular}
+\end{center}
+
+Elemen $b_1$ pada baris $\lambda^1$ dihitung sebagai:
+\begin{align*}
+b_1
+&= \frac{a_2 a_1 - a_3 a_0}{a_2} \\
+&= \frac{(\delta + \mu)\big(\delta\mu + \alpha(\beta + \gamma)\big) - \alpha(\beta\mu + \gamma\delta)}{\delta + \mu} \\
+&= \frac{\delta\mu(\delta + \mu) + \alpha(\beta\delta + \beta\mu + \gamma\delta + \gamma\mu) - \alpha\beta\mu - \alpha\gamma\delta}{\delta + \mu} \\
+&= \frac{\delta\mu(\delta + \mu) + \alpha(\beta\delta + \gamma\mu)}{\delta + \mu} \\
+&= \delta\mu + \frac{\alpha(\beta\delta + \gamma\mu)}{\delta + \mu}.
+\end{align*}
+
+Elemen $c_1$ pada baris $\lambda^0$ dihitung sebagai:
+\begin{align*}
+    c_1 &= \frac{b_1 a_0 - a_2 (0)}{b_1} \\
+    &=a_0 \\
+    &= \alpha(\beta \mu + \gamma\delta)
+\end{align*}
+
+Dengan $\alpha, \beta, \gamma, \delta, \mu > 0$, maka seluruh elemen pada kolom pertama tabel Routh-Hurwitz sudah pasti bernilai positif:
+\[
+a_3 = 1 > 0, \qquad
+a_2 = \delta + \mu > 0, \qquad
+b_1 = \delta\mu + \frac{\alpha(\beta\delta + \gamma\mu)}{\delta + \mu} > 0, \qquad
+a_0 = \alpha(\beta\mu + \gamma\delta) > 0.
+\]
+Karena tidak terdapat perubahan tanda pada kolom pertama tabel Routh, berdasarkan \textbf{Kriteria Routh--Hurwitz} ketiga nilai eigen matriks $A$ memiliki bagian real negatif ($\operatorname{Re}(\lambda_i) < 0$ untuk $i = 1, 2, 3$).
+
+\[
+\boxed{
+\text{Untuk setiap } \alpha, \beta, \gamma, \delta, \mu > 0,\text{ sistem otonom } \dot{x} = Ax \text{ bersifat stabil asimtotik.}
+}
+\]
+
+Secara fisis pada pasar ojek online, sifat stabil asimtotik ini berarti bahwa apabila terjadi gangguan awal pada tarif, permintaan, maupun jumlah \textit{driver} (tanpa gangguan berkelanjutan), kondisi pasar akan kembali menuju titik kesetimbangannya seiring berjalannya waktu ($x(t) \to x^*$ saat $t \to \infty$).

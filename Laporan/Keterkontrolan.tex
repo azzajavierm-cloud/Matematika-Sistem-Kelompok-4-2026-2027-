@@ -1,0 +1,129 @@
+\section{Keterkontrolan}
+Dalam pemodelan sistem pasar ojek online, analisis keterkontrolan (\textit{controllability}) bertujuan untuk mengetahui apakah suatu intervensi kebijakan mampu mengarahkan seluruh kondisi internal pasar menuju keadaan keseimbangan yang diinginkan dalam waktu berhingga. Berdasarkan tujuan pemodelan yang telah ditetapkan—yakni melakukan penyesuaian tarif ketika terjadi lonjakan pemesanan agar minat pengemudi meningkat dan keseimbangan antara permintaan serta penawaran tercapai—mekanisme kontrol dalam sistem ini difokuskan pada variabel harga/tarif ($P$).
+
+\subsection{Formulasi Matriks Keadaan dan Matriks Masukan}
+Sistem persamaan diferensial pasar ojek online direpresentasikan ke dalam bentuk ruang keadaan (\textit{state-space}) linear dengan mendefinisikan vektor keadaan $x(t) \in \mathbb{R}^3$ yang merepresentasikan tiga variabel utama sistem:
+\[
+x = \begin{pmatrix} P \\ D \\ S \end{pmatrix} = \begin{pmatrix} x_1 \\ x_2 \\ x_3 \end{pmatrix}
+\]
+di mana $P$ menyatakan tarif layanan, $D$ menyatakan jumlah pemesan (\textit{demand}), dan $S$ menyatakan jumlah pengemudi aktif (\textit{supply}). Dengan menempatkan sinyal kontrol $u(t)$ sebagai intervensi langsung terhadap laju perubahan tarif ($x_1$), diperoleh \textit{state space} dengan input sistem sebagai berikut.
+
+\[
+\begin{pmatrix}
+\dot{P}(t)\\
+\dot{D}(t)\\
+\dot{S}(t)
+\end{pmatrix}
+=
+\begin{pmatrix}
+0 & \alpha & -\alpha\\
+-\beta & -\delta & 0\\
+\gamma & 0 & -\mu
+\end{pmatrix}
+\begin{pmatrix}
+P(t)\\
+D(t)\\
+S(t)
+\end{pmatrix}
++
+\begin{pmatrix}
+b_1\\
+0\\
+0
+\end{pmatrix}
+u(t)
+\]
+
+sehingga diperoleh matriks dinamika sistem $A$ dan matriks transmisi masukan $B$ sebagai berikut:
+\[
+A = \begin{pmatrix}
+0 & \alpha & -\alpha \\
+-\beta & -\delta & 0 \\
+\gamma & 0 & -\mu
+\end{pmatrix}, \qquad 
+B = \begin{pmatrix}
+1 \\ 0 \\ 0
+\end{pmatrix}
+\]
+Struktur matriks $B$ menunjukkan bahwa masukan kendali hanya memengaruhi dinamika harga secara langsung, sementara pengaruhnya terhadap jumlah pemesan ($D$) dan pengemudi ($S$) diteruskan secara tidak langsung melalui interaksi parameter $\beta$ dan $\gamma$ di dalam matriks $A$.
+
+\subsection{Konstruksi Matriks Keterkontrolan}
+Karena dimensi ruang keadaan sistem adalah $n = 3$, sistem dikatakan terkontrol penuh (\textit{completely controllable}) apabila matriks keterkontrolan  $M_C$ memiliki \textit{rank} penuh, yaitu $\operatorname{rank}(M_C) = 3$. Matriks keterkontrolan didefinisikan sebagai:
+\[
+M_C = \begin{pmatrix} B & AB & A^2B \end{pmatrix}
+\]
+Untuk menyusun matriks $M_C$, terlebih dahulu dihitung komponen kolom kedua ($AB$) dan kolom ketiga ($A^2B$) yang merepresentasikan perambatan pengaruh kontrol tarif terhadap dinamika permintaan dan penawaran:
+\begin{align*}
+AB &= \begin{pmatrix}
+0 & \alpha & -\alpha \\
+-\beta & -\delta & 0 \\
+\gamma & 0 & -\mu
+\end{pmatrix}
+\begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}
+= \begin{pmatrix} 0 \\ -\beta \\ \gamma \end{pmatrix} \\[8pt]
+A^2B &= A \cdot (AB) 
+= \begin{pmatrix}
+0 & \alpha & -\alpha \\
+-\beta & -\delta & 0 \\
+\gamma & 0 & -\mu
+\end{pmatrix}
+\begin{pmatrix} 0 \\ -\beta \\ \gamma \end{pmatrix}
+= \begin{pmatrix} -\beta\alpha - \alpha\gamma \\ \beta\delta \\ -\gamma\mu \end{pmatrix}
+\end{align*}
+Dengan menggabungkan vektor $B$, $AB$, dan $A^2B$, diperoleh matriks keterkontrolan sistem secara lengkap:
+\[
+M_C = \begin{pmatrix}
+1 & 0 & -\beta\alpha - \alpha\gamma \\
+0 & -\beta & \beta\delta \\ 
+0 & \gamma & -\gamma\mu 
+\end{pmatrix}
+\]
+
+\subsection{Uji \textit{Rank} dengan Operasi Baris Elementer (OBE)}
+Untuk menentukan \textit{rank} dari matriks $M_C$, dilakukan reduksi matriks menuju bentuk eselon baris tereduksi menggunakan Operasi Baris Elementer (OBE) dengan asumsi bahwa parameter sensitivitas dan laju alami sistem memenuhi $\beta \neq 0$, $\gamma \neq 0$, serta $\mu \neq \delta$:
+\begin{align*}
+    M_C &= \begin{pmatrix}
+        1 & 0 & -\beta\alpha - \alpha\gamma \\
+        0 & -\beta & \beta\delta \\ 
+        0 & \gamma & -\gamma\mu 
+    \end{pmatrix} 
+    \obe{-\frac{1}{\beta} B_2} 
+    \begin{pmatrix}
+        1 & 0 & -\beta\alpha - \alpha\gamma \\
+        0 & 1 & -\delta \\ 
+        0 & \gamma & -\gamma\mu 
+    \end{pmatrix}
+    \obe{B_3 - \gamma B_2}
+    \begin{pmatrix}
+        1 & 0 & -\beta\alpha - \alpha\gamma \\
+        0 & 1 & -\delta \\ 
+        0 & 0 & -\gamma (\mu - \delta) 
+    \end{pmatrix} \\[8pt]
+    &\obe{-\frac{1}{\gamma (\mu - \delta)}B_3}
+    \begin{pmatrix}
+        1 & 0 & -\beta\alpha - \alpha\gamma \\
+        0 & 1 & -\delta \\ 
+        0 & 0 & 1 
+    \end{pmatrix}
+    \obe{B_2 + \delta B_3}
+    \begin{pmatrix}
+        1 & 0 & -\beta\alpha - \alpha\gamma \\
+        0 & 1 & 0 \\ 
+        0 & 0 & 1 
+    \end{pmatrix}
+    \obe{B_1 + (\beta\alpha + \alpha\gamma)B_3}
+    \begin{pmatrix}
+        1 & 0 & 0 \\
+        0 & 1 & 0 \\ 
+        0 & 0 & 1 
+    \end{pmatrix}
+\end{align*}
+
+\subsection{Interpretasi Hasil terhadap Sistem Pasar Ojek Online}
+Hasil reduksi OBE menunjukkan bahwa matriks $M_C$ dapat direduksi menjadi matriks identitas $I_3$, sehingga diperoleh $\operatorname{rank}(M_C) = 3 = n$ (dengan syarat $\beta \neq 0$, $\gamma \neq 0$, dan $\mu \neq \delta$). 
+
+Secara matematis hasil ini membuktikan bahwa \textbf{sistem pasar ojek online bersifat terkontrol penuh}. Artinya, meskipun intervensi hanya diberikan pada satu variabel saja—yaitu pengaturan tarif layanan ($P$)—kebijakan tersebut sudah cukup untuk mengendalikan dan mengarahkan keseluruhan keadaan pasar (baik jumlah pemesan $D$ maupun jumlah pengemudi aktif $S$) menuju titik keseimbangan yang diharapkan, selama pemesan dan pengemudi tetap responsif terhadap perubahan tarif ($\beta, \gamma \neq 0$) dan laju pengurangan alami keduanya tidak identik ($\mu \neq \delta$).
+
+
+
+

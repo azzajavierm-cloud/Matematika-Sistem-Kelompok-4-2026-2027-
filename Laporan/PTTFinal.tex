@@ -1,0 +1,446 @@
+\documentclass{beamer}
+
+\usetheme{Madrid}
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\definecolor{ToskaTema}{HTML}{008080}
+
+\setbeamercolor{palette primary}{bg=ToskaTema, fg=white}
+\setbeamercolor{palette secondary}{bg=ToskaTema!85!black, fg=white}
+\setbeamercolor{palette tertiary}{bg=ToskaTema!70!black, fg=white}
+\setbeamercolor{structure}{fg=ToskaTema}
+
+% Perintah bantu untuk tanda panah Operasi Baris Elementer (OBE)
+\newcommand{\obe}[1]{\xrightarrow{#1}}
+
+\title[MODEL SISTEM PASAR OJEK ONLINE]{KETERKONTROLAN, KETERKENDALIAN, DAN, SIMULASI MODEL SISTEM PASAR OJEK ONLINE}
+\author[Kelompok 4]{
+\textbf{Kelompok 4:}\\[0.5em]
+    \begin{tabular}{ll}
+        Benediktus Alexander Z. H. & (5002241021) \\
+        Aslam Pandu Tasminto & (5002241025) \\
+        Azza Javier Maulana & (5002241106) \\
+        Nassya Maulana Putra Perkasa & (5002241112) \\
+        Moch. Divka Rifansyah & (5002241128)
+    \end{tabular}
+}
+\institute[Matematika ITS]{
+Program Studi Matematika\\ 
+Institut Teknologi Sepuluh Nopember}
+\date{\today}
+
+\begin{document}
+
+%================================
+\begin{frame} 
+    \titlepage
+\end{frame}
+
+%================================
+\begin{frame}{Daftar Isi}
+    \tableofcontents
+\end{frame}
+
+%================================
+\section{Model Matematika}
+
+\begin{frame}{Model Matematika}
+     \begin{align*}
+    \frac{dP}{dt} &= \alpha (D-S)\\
+    \frac{dD}{dt} &= -\beta P - \delta D\\
+    \frac{dS}{dt} &= \gamma P -\mu S\\
+    \end{align*}
+\end{frame}
+
+%===============================
+
+\section{Variabel}
+\begin{frame}{Variabel dan Parameter}
+
+\begin{enumerate}
+    \item \textbf{VARIABEL :}
+    \begin{itemize}
+        \item $D(t)$ : Jumlah Pemesan/Permintaan ($Demand$)
+        \item $S(t)$ : Jumlah Driver Aktif/Penawaran ($Supply$)
+        \item $P(t)$ : Harga Jasa/Tarif ($Price$)
+    \end{itemize}
+
+    \item \textbf{PARAMETER}
+    \begin{itemize}
+        \item $\alpha $ : sensitivitas perubahan harga terhadap ketidakseimbangan pasar (\textbf{supply-demand gap}) 
+        \item $\beta$ : sensitivitas penurunan pemesan akibat kenaikan harga
+        \item $\gamma$ :  sensitivitas penambahan driver akibat kenaikan harga
+        \item $\delta$ : laju penurunan pemesan secara alami (misal: selesai memesan)
+        \item $\mu$ :  laju driver selesai beroperasi secara alami ($Offline$)
+    \end{itemize}
+\end{enumerate}
+\end{frame}
+%================================
+\section{Model State-Space Sistem}
+\begin{frame}{Representasi Ruang Keadaan (\textit{State-Space})}
+    Vektor keadaan $x(t) \in \mathbb{R}^3$ didefinisikan sebagai:
+    \[
+    x = \begin{pmatrix} P \\ D \\ S \end{pmatrix} = \begin{pmatrix} x_1 \\ x_2 \\ x_3 \end{pmatrix}
+    \]
+    dengan matriks dinamika $A$ berukuran $3 \times 3$:
+    \[
+    A = \begin{pmatrix}
+    0 & \alpha & -\alpha \\
+    -\beta & -\delta & 0 \\
+    \gamma & 0 & -\mu
+    \end{pmatrix}
+    \]
+    \begin{block}{Asumsi Parameter}
+        Seluruh parameter sensitivitas dan laju pengurangan alami bernilai positif ($\alpha, \beta, \gamma, \delta, \mu > 0$).
+    \end{block}
+\end{frame}
+
+
+%================================
+\section{Analisis Keterkontrolan}
+\begin{frame}{Penentuan Matriks Masukan ($B$)}
+    \begin{itemize}
+        \item \textbf{Tujuan Kontrol:} Aplikasi memberikan intervensi kebijakan tarif $u(t)$ saat pemesanan melonjak untuk menarik minat driver.
+        \item Karena sinyal kontrol $u(t)$ hanya masuk ke laju perubahan harga ($\dot{P}$) dan tidak mengubah jumlah pemesan ($\dot{D}$) maupun driver ($\dot{S}$) secara langsung:
+    \end{itemize}
+    \[
+    \begin{cases}
+        \dot{P} = \alpha(D - S) + \mathbf{1}\cdot u(t) \\
+        \dot{D} = -\beta P - \delta D + \mathbf{0}\cdot u(t) \\
+        \dot{S} = \gamma P - \mu S + \mathbf{0}\cdot u(t)
+    \end{cases}
+    \]
+    Dalam bentuk matriks $\dot{x} = Ax + Bu$, diperoleh matriks transmisi masukan:
+    \[
+    B = \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}
+    \]
+\end{frame}
+
+%--------------------------------
+\begin{frame}{Formulasi Kriteria Keterkontrolan}
+    \begin{itemize}
+        \item  Kontrol $u(t)$ mengendalikan tarif ($x_1$) secara langsung, lalu memengaruhi $D$ ($x_2$) dan $S$ ($x_3$) secara tidak langsung melalui interaksi di matriks $A$.
+        \item Sistem ruang keadaan terkontrol:
+        \[
+        \dot{x} = Ax + Bu, \qquad x \in \mathbb{R}^3, \quad B = \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}
+        \]
+    \end{itemize}
+    \begin{block}{Kriteria Keterkontrolan Kalman}
+        Sistem berdimensi $n = 3$ bersifat \textbf{terkontrol penuh} jika dan hanya jika matriks keterkontrolan $M_C = \begin{pmatrix} B & AB & A^2B \end{pmatrix}$ memiliki \textit{rank} penuh:
+        \[
+        \operatorname{rank}(M_C) = 3
+        \]
+    \end{block}
+\end{frame}
+
+%--------------------------------
+\begin{frame}{Konstruksi Matriks Keterkontrolan ($M_C$)}
+    Hitung komponen $AB$ dan $A^2B$:
+    \begin{align*}
+    AB &= \begin{pmatrix} 0 & \alpha & -\alpha \\ -\beta & -\delta & 0 \\ \gamma & 0 & -\mu \end{pmatrix} \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix} = \begin{pmatrix} 0 \\ -\beta \\ \gamma \end{pmatrix} \\[6pt]
+    A^2B &= A \cdot AB = \begin{pmatrix} 0 & \alpha & -\alpha \\ -\beta & -\delta & 0 \\ \gamma & 0 & -\mu \end{pmatrix} \begin{pmatrix} 0 \\ -\beta \\ \gamma \end{pmatrix} = \begin{pmatrix} -\beta\alpha - \alpha\gamma \\ \beta\delta \\ -\gamma\mu \end{pmatrix}
+    \end{align*}
+    Diperoleh matriks keterkontrolan:
+    \[
+    M_C = \begin{pmatrix}
+    1 & 0 & -\beta\alpha - \alpha\gamma \\
+    0 & -\beta & \beta\delta \\ 
+    0 & \gamma & -\gamma\mu 
+    \end{pmatrix}
+    \]
+\end{frame}
+
+%--------------------------------
+\begin{frame}{Uji \textit{Rank} $M_C$ dengan OBE }
+    Dengan syarat $\beta \neq 0$, $\gamma \neq 0$, dan $\mu \neq \delta$, dilakukan Operasi Baris Elementer (OBE) tahap pertama:
+    {\scriptsize
+    \setlength{\arraycolsep}{3.5pt}
+    \begin{align*}
+    M_C &= \begin{pmatrix}
+        1 & 0 & -\beta\alpha - \alpha\gamma \\
+        0 & -\beta & \beta\delta \\ 
+        0 & \gamma & -\gamma\mu 
+    \end{pmatrix} 
+    \obe{-\frac{1}{\beta} B_2} 
+    \begin{pmatrix}
+        1 & 0 & -\beta\alpha - \alpha\gamma \\
+        0 & 1 & -\delta \\ 
+        0 & \gamma & -\gamma\mu 
+    \end{pmatrix} \\[6pt]
+    &\obe{B_3 - \gamma B_2}
+    \begin{pmatrix}
+        1 & 0 & -\beta\alpha - \alpha\gamma \\
+        0 & 1 & -\delta \\ 
+        0 & 0 & -\gamma (\mu - \delta) 
+    \end{pmatrix}
+    \obe{-\frac{1}{\gamma (\mu - \delta)}B_3}
+    \begin{pmatrix}
+        1 & 0 & -\beta\alpha - \alpha\gamma \\
+        0 & 1 & -\delta \\ 
+        0 & 0 & 1 
+    \end{pmatrix}
+    \end{align*}
+    }
+\end{frame}
+
+\begin{frame}{Uji \textit{Rank} $M_C$ dengan OBE }
+    Melanjutkan bentuk eselon baris tereduksi ke bentuk matriks identitas $I_3$:
+    {\scriptsize
+    \setlength{\arraycolsep}{3.5pt}
+    \begin{align*}
+    \begin{pmatrix}
+        1 & 0 & -\beta\alpha - \alpha\gamma \\
+        0 & 1 & -\delta \\ 
+        0 & 0 & 1 
+    \end{pmatrix}
+    &\obe{B_2 + \delta B_3}
+    \begin{pmatrix}
+        1 & 0 & -\beta\alpha - \alpha\gamma \\
+        0 & 1 & 0 \\ 
+        0 & 0 & 1 
+    \end{pmatrix} \\[6pt]
+    &\obe{B_1 + (\beta\alpha + \alpha\gamma)B_3}
+    \begin{pmatrix}
+        1 & 0 & 0 \\
+        0 & 1 & 0 \\ 
+        0 & 0 & 1 
+    \end{pmatrix} = I_3
+    \end{align*}
+    }
+\end{frame}
+
+%--------------------------------
+\begin{frame}{Kesimpulan Keterkontrolan}
+    \begin{block}{Hasil Analisis Keterkontrolan}
+        Matriks $M_C$ tereduksi menjadi matriks identitas $I_3$, sehingga:
+        \[
+        \operatorname{rank}(M_C) = 3 = n \implies \textbf{Sistem Terkontrol Penuh}
+        \]
+    \end{block}
+    \vspace{0.5em}
+    \begin{itemize}
+        \item Kebijakan tunggal pada variabel tarif ($P$) sudah cukup untuk mengendalikan dan mengarahkan keseluruhan keadaan pasar ($P, D, S$).
+        \item Berlaku selama pemesan dan driver merespons tarif ($\beta, \gamma \neq 0$) serta laju alami keduanya tidak identik ($\mu \neq \delta$).
+    \end{itemize}
+\end{frame}
+
+%================================
+\section{Analisis Keteramatan}
+\begin{frame}{Formulasi Keteramatan Sistem}
+    \begin{itemize}
+        \item \textbf{Variabel Keluaran ($y$):} Selisih antara jumlah pemesan dan ketersediaan driver (\textit{supply-demand gap}), yakni $y = D - S = x_2 - x_3$.
+        \item Persamaan keluaran $y = Cx$ memberikan matriks keluaran $C$:
+    \end{itemize}
+    \[
+    y = \begin{pmatrix} 0 & 1 & -1 \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \\ x_3 \end{pmatrix}
+    \quad \Rightarrow \quad 
+    C = \begin{pmatrix} 0 & 1 & -1 \end{pmatrix}_{1\times 3}
+    \]
+    \begin{block}{Kriteria Keteramatan Kalman}
+        Sistem berdimensi $n = 3$ bersifat \textbf{teramati penuh} jika dan hanya jika matriks keteramatan $M_O = \begin{pmatrix} C \\ CA \\ CA^2 \end{pmatrix}$ memiliki $\operatorname{rank}(M_O) = 3$.
+    \end{block}
+\end{frame}
+
+%--------------------------------
+\begin{frame}{Konstruksi Matriks Keteramatan ($M_O$)}
+    Hitung komponen $CA$ dan $CA^2$:
+    \begin{align*}
+    CA &= \begin{pmatrix} 0 & 1 & -1 \end{pmatrix}
+    \begin{pmatrix} 0 & \alpha & -\alpha \\ -\beta & -\delta & 0 \\ \gamma & 0 & -\mu \end{pmatrix}
+    = \begin{pmatrix} -(\beta+\gamma) & -\delta & \mu \end{pmatrix} \\[6pt]
+    CA^2 &= CA \cdot A = \begin{pmatrix} \beta\delta+\gamma\mu & \delta^2-\alpha(\beta+\gamma) & \alpha(\beta+\gamma)-\mu^2 \end{pmatrix}
+    \end{align*}
+    Diperoleh matriks keteramatan:
+    \[
+    M_O = \begin{pmatrix}
+    0 & 1 & -1 \\
+    -(\beta+\gamma) & -\delta & \mu \\
+    \beta\delta+\gamma\mu & \delta^2-\alpha(\beta+\gamma) & \alpha(\beta+\gamma)-\mu^2
+    \end{pmatrix}
+    \]
+\end{frame}
+
+%--------------------------------
+\begin{frame}{Uji Peringkat $M_O$ dengan OBE}
+    Lakukan reduksi baris pada matriks $M_O$:
+    {\footnotesize
+    \begin{align*}
+    M_O &= \begin{pmatrix}
+    0 & 1 & -1 \\
+    -(\beta+\gamma) & -\delta & \mu \\
+    \beta\delta+\gamma\mu & \delta^2-\alpha(\beta+\gamma) & \alpha(\beta+\gamma)-\mu^2
+    \end{pmatrix} \\[6pt]
+    &\obe{B_2+\delta B_1}
+    \begin{pmatrix}
+    0 & 1 & -1 \\
+    -(\beta+\gamma) & 0 & \mu-\delta \\
+    \beta\delta+\gamma\mu & \delta^2-\alpha(\beta+\gamma) & \alpha(\beta+\gamma)-\mu^2
+    \end{pmatrix} \\[6pt]
+    &\obe{B_3-(\delta^2-\alpha(\beta+\gamma))B_1}
+    \begin{pmatrix}
+    0 & 1 & -1 \\
+    -(\beta+\gamma) & 0 & \mu-\delta \\
+    \beta\delta+\gamma\mu & 0 & \delta^2-\mu^2
+    \end{pmatrix} \\[6pt]
+    &\obe{(\beta+\gamma)B_3-(\beta\delta+\gamma\mu)B_2}
+    \begin{pmatrix}
+    0 & 1 & -1 \\
+    -(\beta+\gamma) & 0 & \mu-\delta \\
+    0 & 0 & (\mu-\delta)(\beta\mu+\gamma\delta)
+    \end{pmatrix}
+    \end{align*}
+    }
+\end{frame}
+
+%--------------------------------
+\begin{frame}{Kesimpulan Keteramatan}
+    Karena $\beta, \gamma, \mu, \delta > 0$, dipastikan bahwa $\beta\mu + \gamma\delta \neq 0$. Dengan $\delta$ sebagai laju keluar alami pemesan dan $\mu$ sebagai laju \textit{offline} alami \textit{driver}, keteramatan bergantung pada hubungan keduanya:
+    \vspace{0.4em}
+    \begin{block}{1. Jika $\delta \neq \mu$ (Sistem Teramati)}
+        $\operatorname{rank}(M_O) = 3 = n$. Laju keluar alami pemesan dan \textit{driver} berbeda sehingga dinamika selisih $y = D - S$ cukup khas untuk merekonstruksi seluruh keadaan internal ($P, D, S$).
+    \end{block}
+    \vspace{0.25em}
+    \begin{alertblock}{2. Jika $\delta = \mu$ (Sistem Tidak Teramati)}
+        $\operatorname{rank}(M_O) = 2 \neq n$. Kesamaan laju alami pemesan dan \textit{driver} membuat efek perubahan internal saling menutupi pada $y = D - S$, sehingga sebagian keadaan tidak dapat dibedakan dari keluaran.
+    \end{alertblock}
+\end{frame}
+
+%================================
+\section{Kesimpulan Umum}
+\begin{frame}{Rangkuman Analisis Sistem}
+    \begin{block}{Kesimpulan Utama}
+        \begin{enumerate}
+            \item \textbf{Terkontrol Penuh:} Intervensi pada tarif ($P$) mampu mengarahkan dinamika pasar menuju keseimbangan ($\operatorname{rank}(M_C) = 3$, syarat $\mu \neq \delta$).
+            \item \textbf{Keteramatan ($\delta \neq \mu$):} Keluaran $y = D - S$ cukup melacak seluruh keadaan sistem saat laju keluar alami pemesan ($\delta$) dan laju \textit{offline} alami \textit{driver} ($\mu$) berbeda; jika $\delta = \mu$, keteramatan penuh tidak tercapai.
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+%-------------------------------
+
+\begin{frame}{Skenario Simulasi}
+    \small
+    Simulasi dibuat di Python (NumPy, SciPy, Matplotlib) dengan \textbf{data dummy} untuk memeriksa hasil analisis secara numerik. Model yang disimulasikan:
+    \vspace{-0.4em}
+    \[
+    \dot{x}(t) = Ax(t) + Bu(t), \qquad y(t) = Cx(t)
+    \]
+    \vspace{-0.9em}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \begin{block}{Parameter}
+            $\alpha = 0{,}05$, \; $\beta = 0{,}30$\\
+            $\gamma = 0{,}20$, \; $\delta = 0{,}40$\\
+            $\mu = 0{,}60$ \; ($\delta \neq \mu$ agar teramati)
+        \end{block}
+        \vspace{-0.4em}
+        \begin{block}{Kondisi awal}
+            $x(0) = (P, D, S) = (0,\ 40,\ -10)$\\
+            {\footnotesize Pemesan 40 di atas dan driver 10 di bawah kondisi seimbang.}
+        \end{block}
+        \column{0.48\textwidth}
+        \begin{block}{Input tarif $u(t)$}
+            \centering
+            $u(t) = \begin{cases} 1, & 5 \le t < 15 \\ 0, & \text{lainnya} \end{cases}$\\[0.25em]
+            \raggedright
+            {\footnotesize Operator memberi dorongan tarif selama 10 jam, lalu dilepas.}
+        \end{block}
+        \vspace{-0.4em}
+        \begin{block}{Catatan}
+            {\footnotesize $P, D, S$ adalah \textit{simpangan} dari kesetimbangan $x^* = 0$, sehingga boleh negatif. Waktu $t$ dalam jam sejak lonjakan pemesan. Integrasi pada $t \in [0,120]$ dengan \texttt{solve\_ivp}.}
+        \end{block}
+    \end{columns}
+\end{frame}
+
+%--------------------------------
+\begin{frame}{Verifikasi Numerik Analisis Sistem}
+    \begin{center}
+    \small
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Besaran} & \textbf{Hasil} \\
+        \hline
+        Nilai eigen $A$ & $-0{,}0632;\ -0{,}3519;\ -0{,}5850$ \\
+        \hline
+        Koefisien karakteristik & $a_2 = 1{,}0000;\ a_1 = 0{,}2650;\ a_0 = 0{,}0130$ \\
+        \hline
+        Kolom pertama Routh & $1;\ 1{,}0000;\ 0{,}2520;\ 0{,}0130$ (semua $>0$) \\
+        \hline
+        $\operatorname{rank}(M_C)$ & $3$ \;$\Rightarrow$ terkontrol penuh \\
+        \hline
+        $\operatorname{rank}(M_O)$ & $3$ \;$\Rightarrow$ teramati penuh \\
+        \hline
+    \end{tabular}
+    \end{center}
+    \vspace{0.5em}
+    \begin{itemize}
+        \item Ketiga nilai eigen real dan negatif, sehingga sistem stabil asimtotik dan tidak memiliki mode osilasi.
+        \item Hasil ini sesuai dengan analisis Routh--Hurwitz, keterkontrolan, dan keteramatan sebelumnya.
+    \end{itemize}
+\end{frame}
+
+%--------------------------------
+\begin{frame}{Hasil Simulasi: Grafik}
+    \begin{center}
+        \includegraphics[height=0.78\textheight,keepaspectratio]{Laporan/GrafikSimulTerbaru.png}
+    \end{center}
+    \vspace{-0.3em}
+    {\footnotesize Dari atas ke bawah: masukan $u(t)$, keadaan $P, D, S$, dan keluaran $y = D - S$.}
+\end{frame}
+
+%--------------------------------
+\begin{frame}{Hasil Simulasi: Nilai pada Waktu Terpilih}
+    \begin{center}
+    \small
+    \begin{tabular}{rrrrr}
+        \hline
+        $t$ (jam) & $P(t)$ & $D(t)$ & $S(t)$ & $y(t) = D - S$ \\
+        \hline
+        0   & $0{,}00$  & $40{,}00$ & $-10{,}00$ & $50{,}00$ \\
+        2   & $3{,}28$  & $17{,}10$ & $-2{,}50$  & $19{,}60$ \\
+        5   & $4{,}65$  & $2{,}90$  & $0{,}80$   & $2{,}10$ \\
+        10  & $8{,}85$  & $-4{,}52$ & $2{,}52$   & $-7{,}04$ \\
+        15  & $11{,}53$ & $-7{,}54$ & $3{,}56$   & $-11{,}10$ \\
+        30  & $4{,}69$  & $-4{,}16$ & $1{,}75$   & $-5{,}91$ \\
+        60  & $0{,}71$  & $-0{,}63$ & $0{,}26$   & $-0{,}89$ \\
+        100 & $0{,}06$  & $-0{,}05$ & $0{,}02$   & $-0{,}07$ \\
+        \hline
+    \end{tabular}
+    \end{center}
+    \vspace{0.3em}
+    \begin{itemize}
+        \small
+        \item Gap awal $y(0) = 50{,}00$ sekaligus $\max|y|$.
+        \item Tarif puncak $\max P \approx 11{,}53$ pada $t = 15$ (saat intervensi dilepas).
+        \item Gap terendah $y \approx -11{,}51$ pada $t \approx 16{,}5$.
+        \item Keadaan akhir $x(120) \approx (0{,}016;\ -0{,}014;\ 0{,}006)^T$, mendekati $x^* = 0$.
+    \end{itemize}
+\end{frame}
+
+%--------------------------------
+\begin{frame}{Pembahasan Simulasi}
+    \begin{itemize}
+        \small
+        \item \textbf{Stabil:} semua nilai eigen real negatif. Nilai eigen dominan $\lambda_1 \approx -0{,}0632$ (konstanta waktu $\approx 15{,}8$ jam) membuat pemulihan lambat: $|y| = 0{,}89$ pada $t = 60$ dan $0{,}07$ pada $t = 100$.
+        \item \textbf{Respons terhadap lonjakan:} pada $t = 0$ gap $= 50$ sehingga $\dot{P} > 0$ dan tarif naik. Tarif menekan pemesan ($-\beta P$) dan menambah driver ($+\gamma P$), sehingga gap menyempit menjadi $2{,}10$ pada $t = 5$. Intervensi $u = 1$ lalu membuat gap negatif ($-11{,}10$ pada $t = 15$).
+        \item \textbf{Overshoot:} tanpa intervensi ($u = 0$) gap juga sempat negatif hingga $\approx -4{,}08$, jadi intervensi bukan satu-satunya penyebab, tetapi memperbesarnya. Dorongan diberikan saat gap hampir tertutup, sehingga waktu dan besar intervensi perlu disetel.
+        \item \textbf{Terkontrol:} $\operatorname{rank}(M_C) = 3$. Input hanya pada persamaan tarif, tetapi $D$ dan $S$ ikut terpengaruh lewat $\beta$ dan $\gamma$.
+        \item \textbf{Teramati:} $\operatorname{rank}(M_O) = 3$ karena $\delta = 0{,}40 \neq \mu = 0{,}60$. Keadaan $P, D, S$ secara teoretis dapat ditentukan dari $y$ dan $u$ pada selang waktu berhingga.
+    \end{itemize}
+    \vspace{0.2em}
+    {\footnotesize Semua nilai adalah data dummy dan model linear di sekitar kesetimbangan, jadi hasilnya ilustratif, bukan prediksi pasar ojol sebenarnya. Untuk penerapan nyata, $\alpha, \beta, \gamma, \delta, \mu$ perlu diestimasi dari data operasional.}
+\end{frame}
+
+%================================
+\section{Kesimpulan Umum}
+\begin{frame}{Rangkuman Analisis Sistem}
+    \begin{block}{Kesimpulan Utama}
+        \begin{enumerate}
+            \item \textbf{Terkontrol Penuh:} Intervensi pada tarif ($P$) mampu mengarahkan dinamika pasar menuju keseimbangan ($\operatorname{rank}(M_C) = 3$, syarat $\beta, \gamma \neq 0$ dan $\mu \neq \delta$).
+            \item \textbf{Keteramatan ($\delta \neq \mu$):} Keluaran $y = D - S$ cukup melacak seluruh keadaan sistem saat laju keluar alami pemesan ($\delta$) dan laju \textit{offline} alami \textit{driver} ($\mu$) berbeda; jika $\delta = \mu$, keteramatan penuh tidak tercapai.
+            \item \textbf{Simulasi:} hasil numerik sesuai analisis. Sistem stabil asimtotik (semua nilai eigen real negatif), $\operatorname{rank}(M_C) = \operatorname{rank}(M_O) = 3$, dan seluruh keadaan kembali ke kesetimbangan setelah intervensi tarif dilepas.
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+\end{document}

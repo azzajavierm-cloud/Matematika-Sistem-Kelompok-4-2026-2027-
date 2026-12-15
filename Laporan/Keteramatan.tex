@@ -1,0 +1,102 @@
+\section{Keteramatan}
+
+Dalam pemodelan sistem pasar ojek online, analisis keteramatan (\textit{observability}) bertujuan untuk menentukan apakah seluruh kondisi internal sistem—yang meliputi tarif layanan ($P$), jumlah pemesan ($D$), dan jumlah pengemudi aktif ($S$) dapat direkonstruksi atau diperkirakan hanya berdasarkan pengamatan sinyal keluaran ($y$) beserta struktur dinamika sistem dalam selang waktu berhingga.
+
+\subsection{Definisi Keluaran dan Matriks Keluaran ($C$)}
+Berdasarkan rancangan keluaran sistem pasar ojek online, variabel keluaran dipilih berupa selisih antara jumlah pemesan dan jumlah pengemudi aktif, yaitu $y = D - S$, yang mencerminkan kondisi ketidakseimbangan pasar (\textit{supply-demand gap}) secara langsung. Dengan mendefinisikan vektor keadaan:
+\[
+x = \begin{pmatrix} P \\ D \\ S \end{pmatrix} = \begin{pmatrix} x_1 \\ x_2 \\ x_3 \end{pmatrix}
+\]
+serta matriks dinamika sistem berorde $n = 3$:
+\[
+A = \begin{pmatrix}
+0 & \alpha & -\alpha \\
+-\beta & -\delta & 0 \\
+\gamma & 0 & -\mu
+\end{pmatrix}_{3\times 3}
+\]
+persamaan keluaran $y = Cx$ dapat dituliskan sebagai $y = x_2 - x_3$, sehingga diperoleh matriks keluaran $C$ berukuran $1 \times 3$:
+\[
+y = \begin{pmatrix} 0 & 1 & -1 \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \\ x_3 \end{pmatrix}
+\quad \Rightarrow \quad 
+C = \begin{pmatrix} 0 & 1 & -1 \end{pmatrix}_{1\times 3}
+\]
+Struktur matriks $C$ ini menunjukkan bahwa pengamatan keluaran hanya membaca selisih antara $D$ dan $S$, tanpa mengukur tarif $P$ secara langsung pada keluaran sesaat.
+
+\subsection{Konstruksi Matriks Keteramatan Kalman}
+Untuk sistem linear berdimensi $n = 3$, keteramatan sistem dapat diperiksa melalui \textit{rank} dari matriks keteramatan $M_O$ yang disusun dari perkalian $C$ dengan pangkat matriks $A$:
+\[
+M_O = \begin{pmatrix} C \\ CA \\ CA^2 \end{pmatrix}
+\]
+Perkalian $CA$ dan $CA^2$ menggambarkan bagaimana informasi selisih permintaan dan penawaran terhubung dengan laju perubahan keadaan serta interaksi antarparameter sistem:
+\[
+CA = \begin{pmatrix} 0 & 1 & -1 \end{pmatrix}
+\begin{pmatrix}
+0 & \alpha & -\alpha \\
+-\beta & -\delta & 0 \\
+\gamma & 0 & -\mu
+\end{pmatrix}
+= \begin{pmatrix} -(\beta+\gamma) & -\delta & \mu \end{pmatrix}
+\]
+\begin{align*}
+CA^2 = CA \cdot A &= \begin{pmatrix} -(\beta+\gamma) & -\delta & \mu \end{pmatrix}
+\begin{pmatrix}
+0 & \alpha & -\alpha \\
+-\beta & -\delta & 0 \\
+\gamma & 0 & -\mu
+\end{pmatrix} \\[6pt]
+&= \begin{pmatrix} \beta\delta + \gamma\mu & \delta^2 - \alpha(\beta+\gamma) & \alpha(\beta+\gamma) - \mu^2 \end{pmatrix}
+\end{align*}
+Dengan menyusun ketiga baris tersebut ke dalam satu matriks, diperoleh matriks keteramatan:
+\[
+M_O = \begin{pmatrix}
+0 & 1 & -1 \\
+-(\beta+\gamma) & -\delta & \mu \\
+\beta\delta + \gamma\mu & \delta^2 - \alpha(\beta+\gamma) & \alpha(\beta+\gamma) - \mu^2
+\end{pmatrix}
+\]
+
+\subsection{Uji \textit{Rank} dengan Operasi Baris Elementer (OBE)}
+Selanjutnya, dilakukan Operasi Baris Elementer (OBE) pada matriks $M_O$ untuk menyederhanakan struktur baris dan mempermudah penentuan \textit{rank} matriks:
+\begin{align*}
+    M_O &= \begin{pmatrix}
+    0 & 1 & -1 \\
+    -(\beta+\gamma) & -\delta & \mu \\
+    \beta\delta + \gamma\mu & \delta^2 - \alpha(\beta+\gamma) & \alpha(\beta+\gamma) - \mu^2
+    \end{pmatrix} \\[6pt]
+    &\obe{B_2 + \delta B_1}
+    \begin{pmatrix}
+    0 & 1 & -1 \\
+    -(\beta+\gamma) & 0 & \mu - \delta \\
+    \beta\delta + \gamma\mu & \delta^2 - \alpha(\beta+\gamma) & \alpha(\beta+\gamma) - \mu^2
+    \end{pmatrix} \\[6pt]
+    &\obe{B_3 - (\delta^2 - \alpha(\beta+\gamma))B_1}
+    \begin{pmatrix}
+    0 & 1 & -1 \\
+    -(\beta+\gamma) & 0 & \mu - \delta \\
+    \beta\delta + \gamma\mu & 0 & \delta^2 - \mu^2
+    \end{pmatrix} \\[6pt]
+    &\obe{(\beta+\gamma)B_3 - (\beta\delta + \gamma\mu)B_2}
+    \begin{pmatrix}
+    0 & 1 & -1 \\
+    -(\beta+\gamma) & 0 & \mu - \delta \\
+    0 & 0 & (\mu - \delta)(\beta\mu + \gamma\delta)
+    \end{pmatrix}
+\end{align*}
+
+Karena parameter sensitivitas dan laju alami bernilai positif ($\beta, \gamma, \mu, \delta > 0$), maka dipastikan bahwa $\beta\mu + \gamma\delta \neq 0$. Dengan demikian, peringkat matriks $M_O$ bergantung pada nilai parameter $\delta$ dan $\mu$:
+\begin{itemize}
+    \item \textbf{Jika $\delta \neq \mu$:} entri $(\mu - \delta)(\beta\mu + \gamma\delta) \neq 0$, sehingga matriks memiliki tiga baris bebas linear dan $\operatorname{rank}(M_O) = 3 = n$. Oleh karena itu, \textbf{sistem teramati} (\textit{observable}).
+    \item \textbf{Jika $\delta = \mu$:} entri baris ketiga kolom ketiga menjadi nol, sehingga $\operatorname{rank}(M_O) = 2 \neq n$. Oleh karena itu, \textbf{sistem tidak teramati}.
+\end{itemize}
+
+\subsection{Interpretasi Hasil terhadap Sistem Pasar Ojek Online}
+Hasil analisis menunjukkan bahwa pemantauan selisih antara jumlah pemesan dan pengemudi aktif ($y = D - S$) cukup untuk melacak seluruh keadaan internal pasar termasuk tarif $P$ selama laju penurunan alami pemesan ($\delta$) tidak sama dengan laju pengemudi offline secara alami ($\mu$)
+
+Sebaliknya, apabila $\delta = \mu$, kesamaan laju peluruhan alami antara populasi pemesan dan pengemudi membuat dinamika selisih keluaran tidak lagi cukup membedakan kombinasi tertentu dari keadaan internal sistem, sehingga keteramatan penuh tidak tercapai.
+
+
+
+
+
+
