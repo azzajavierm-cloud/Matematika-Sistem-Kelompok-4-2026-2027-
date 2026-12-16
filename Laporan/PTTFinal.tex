@@ -282,11 +282,11 @@ Institut Teknologi Sepuluh Nopember}
     -(\beta+\gamma) & 0 & \mu-\delta \\
     \beta\delta+\gamma\mu & 0 & \delta^2-\mu^2
     \end{pmatrix} \\[6pt]
-    &\obe{(\beta+\gamma)B_3-(\beta\delta+\gamma\mu)B_2}
+    &\obe{(\beta+\gamma)B_3+(\beta\delta+\gamma\mu)B_2}
     \begin{pmatrix}
     0 & 1 & -1 \\
     -(\beta+\gamma) & 0 & \mu-\delta \\
-    0 & 0 & (\mu-\delta)(\beta\mu+\gamma\delta)
+    0 & 0 & -(\mu-\delta)(\beta\mu+\gamma\delta)
     \end{pmatrix}
     \end{align*}
     }
@@ -350,6 +350,61 @@ Institut Teknologi Sepuluh Nopember}
             {\footnotesize $P, D, S$ adalah \textit{simpangan} dari kesetimbangan $x^* = 0$, sehingga boleh negatif. Waktu $t$ dalam jam sejak lonjakan pemesan. Integrasi pada $t \in [0,120]$ dengan \texttt{solve\_ivp}.}
         \end{block}
     \end{columns}
+\end{frame}
+
+%--------------------------------
+%--------------------------------
+\begin{frame}{Satuan Variabel}
+    \small
+    \begin{center}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c|l|l|}
+        \hline
+        \textbf{Simbol} & \textbf{Keterangan} & \textbf{Satuan} \\
+        \hline
+        $t$            & Waktu sejak lonjakan pemesan                  & jam \\
+        \hline
+        $P(t)$         & Tarif jasa (simpangan dari kesetimbangan)     & ribu rupiah \\
+        \hline
+        $D(t)$         & Jumlah pemesan (simpangan)                    & orang \\
+        \hline
+        $S(t)$         & Jumlah driver aktif (simpangan)               & orang \\
+        \hline
+        $y(t) = D - S$ & Gap permintaan--penawaran                     & orang \\
+        \hline
+        $u(t)$         & Input kebijakan tarif                         & ribu rupiah/jam \\
+        \hline
+    \end{tabular}
+    \end{center}
+    \vspace{0.4em}
+\end{frame}
+
+%--------------------------------
+%--------------------------------
+\begin{frame}[t]{Satuan Parameter}
+    \footnotesize
+    \begin{center}
+    \renewcommand{\arraystretch}{1.15}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{|c|l|c|l|}
+        \hline
+        \textbf{Parameter} & \textbf{Keterangan} & \textbf{Nilai} & \textbf{Satuan} \\
+        \hline
+        $\alpha$ & Sensitivitas harga terhadap gap $(D-S)$ & $0{,}05$ & ribu rupiah/(orang$\cdot$jam) \\
+        \hline
+        $\beta$  & Sensitivitas pemesan terhadap tarif     & $0{,}30$ & orang/(ribu rupiah$\cdot$jam) \\
+        \hline
+        $\gamma$ & Sensitivitas driver terhadap tarif      & $0{,}20$ & orang/(ribu rupiah$\cdot$jam) \\
+        \hline
+        $\delta$ & Laju turun alami pemesan                & $0{,}40$ & jam$^{-1}$ \\
+        \hline
+        $\mu$    & Laju \textit{offline} alami driver      & $0{,}60$ & jam$^{-1}$ \\
+        \hline
+        $u_0$    & Besar input tarif ($5 \le t < 15$)      & $1$      & ribu rupiah/jam \\
+        \hline
+    \end{tabular}
+    \end{center}
+    \vspace{-0.3em}
 \end{frame}
 
 %--------------------------------

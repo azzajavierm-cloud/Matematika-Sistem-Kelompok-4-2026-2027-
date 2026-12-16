@@ -76,17 +76,17 @@ Selanjutnya, dilakukan Operasi Baris Elementer (OBE) pada matriks $M_O$ untuk me
     -(\beta+\gamma) & 0 & \mu - \delta \\
     \beta\delta + \gamma\mu & 0 & \delta^2 - \mu^2
     \end{pmatrix} \\[6pt]
-    &\obe{(\beta+\gamma)B_3 - (\beta\delta + \gamma\mu)B_2}
+    &\obe{(\beta+\gamma)B_3 + (\beta\delta + \gamma\mu)B_2}
     \begin{pmatrix}
     0 & 1 & -1 \\
     -(\beta+\gamma) & 0 & \mu - \delta \\
-    0 & 0 & (\mu - \delta)(\beta\mu + \gamma\delta)
+    0 & 0 & -(\mu - \delta)(\beta\mu + \gamma\delta)
     \end{pmatrix}
 \end{align*}
 
 Karena parameter sensitivitas dan laju alami bernilai positif ($\beta, \gamma, \mu, \delta > 0$), maka dipastikan bahwa $\beta\mu + \gamma\delta \neq 0$. Dengan demikian, peringkat matriks $M_O$ bergantung pada nilai parameter $\delta$ dan $\mu$:
 \begin{itemize}
-    \item \textbf{Jika $\delta \neq \mu$:} entri $(\mu - \delta)(\beta\mu + \gamma\delta) \neq 0$, sehingga matriks memiliki tiga baris bebas linear dan $\operatorname{rank}(M_O) = 3 = n$. Oleh karena itu, \textbf{sistem teramati} (\textit{observable}).
+    \item \textbf{Jika $\delta \neq \mu$:} entri $-(\mu - \delta)(\beta\mu + \gamma\delta) \neq 0$, sehingga matriks memiliki tiga baris bebas linear dan $\operatorname{rank}(M_O) = 3 = n$. Oleh karena itu, \textbf{sistem teramati} (\textit{observable}).
     \item \textbf{Jika $\delta = \mu$:} entri baris ketiga kolom ketiga menjadi nol, sehingga $\operatorname{rank}(M_O) = 2 \neq n$. Oleh karena itu, \textbf{sistem tidak teramati}.
 \end{itemize}
 
